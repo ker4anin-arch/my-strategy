@@ -89,7 +89,7 @@ export function Strategist({ stage, role, prompt, team, save }: {
     <p>{configured === false ? 'Для ответов AI Стратега нужно настроить ключ GigaChat.' : 'Запрос и указанный контекст отправляются в GigaChat. Для этого прототипа используй демонстрационные данные.'}</p>
     <form onSubmit={event => { event.preventDefault(); void submit(); }}>
       {stage === 'prism'
-        ? <p>AI Стратег использует запрос из формы выше и описание твоей роли.</p>
+        ? <p>AI Стратег использует запрос из формы выше, описание твоей роли и примеры рабочих материалов.</p>
         : <><label htmlFor="strategist-input">{label}</label>
           <textarea id="strategist-input" value={text} onChange={event => setText(event.target.value)} maxLength={2000} required rows={2} /></>}
       <div className="actions">
