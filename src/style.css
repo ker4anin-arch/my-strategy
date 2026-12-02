@@ -263,13 +263,11 @@ dialog li { margin-bottom: 8px; line-height: 1.4; overflow-wrap: anywhere; }
 .reflect-stage .heading p { max-width: 90ch; }
 .background i:nth-child(3) { mask-image: linear-gradient(#000 12%, #0009 48%, transparent 76%); }
 
-.strategist { margin-top: 25px; padding: clamp(18px, 2vw, 32px); }
-.strategist h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
-.strategist h2 svg { color: var(--green); }
-.strategist form { margin-top: 16px; }
-.strategist label { display: block; font-weight: 650; margin-bottom: 8px; }
+.strategist:not(:empty) { margin: 0 0 16px; }
+.strategist > p { font-size: 14px; }
+.strategist .actions { margin-top: 9px; }
+.strategist .action { width: 100%; min-height: 42px; padding: 8px 14px; font-size: 14px; }
 .strategist [role=alert] { color: #821f28; }
-.strategist .actions:empty { display: none; }
 .strategist-answer { display: grid; gap: 15px; border-top: 1px solid var(--line); padding-top: 17px; margin-top: 20px; }
 .strategist-answer p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .strategist-answer .action { justify-self: start; }

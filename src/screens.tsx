@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, CodeXml, FileText, Flag, Layers, List, Megaphone, Send, Sparkles, Sprout, Target, TrendingUp, Triangle, UserRound, UsersRound, Zap } from 'lucide-react';
 import { changes, example, milestones, opportunities, recommendations, risks, steps, strategy } from './content';
+import { Strategist } from './Strategist';
 import { Action, Artwork, Checks, Heading, IconTile, InfoRows } from './ui';
 
 export function Home({ start, navigate }: { start: () => void; navigate: (route: string) => void }) {
@@ -99,8 +100,8 @@ const analyses = [
   { icon: TrendingUp, title: 'Что можно усилить', text: 'Добавь целевую метрику к циклу мероприятий и свяжи выводы встреч с рабочими задачами.' },
 ];
 
-export function Prism({ prompt, update, role, show, save }: {
-  prompt: string; update: (value: string) => void; role: string;
+export function Prism({ prompt, update, role, show, save, saveAnswer }: {
+  prompt: string; update: (value: string) => void; role: string; saveAnswer: (lines: string[]) => void;
   show: (title: string, lines: string[]) => void; save: (kind: string, lines: string[]) => void;
 }) {
   return <>
@@ -124,6 +125,7 @@ export function Prism({ prompt, update, role, show, save }: {
           <textarea id="strategist-prompt" value={prompt} onChange={event => update(event.target.value)} maxLength={2000} />
           <small>{prompt.length.toLocaleString('ru-RU')} / 2 000</small>
         </div>
+        <Strategist role={role} prompt={prompt} save={saveAnswer} />
         {analyses.map(({ icon, title, text }) => <details className="mini disclosure" key={title}>
           <summary><IconTile icon={icon} />{title}<span aria-hidden="true">›</span></summary><p>{text}</p>
         </details>)}
@@ -142,9 +144,9 @@ export function Prism({ prompt, update, role, show, save }: {
   </>;
 }
 
-export function Plan({ save, show, personalized }: {
+export function Plan({ save, show, personalized, next }: {
   save: (kind: string, lines: string[]) => void;
-  show: (title: string, lines: string[]) => void; personalized: boolean;
+  show: (title: string, lines: string[]) => void; personalized: boolean; next: () => void;
 }) {
   const plan = personalized ? milestones : [
     { days: 30, items: [['Выбрать рабочую задачу и метрику успеха', 'Заметки'], ['Зафиксировать исходный результат', 'Задачи']] },
@@ -168,6 +170,7 @@ export function Plan({ save, show, personalized }: {
     <div className="actions">
       <Action onClick={() => save('Задачи', entries)}>Закрепить в Задачах</Action>
       <Action secondary icon={Sparkles} onClick={() => save('Поток', entries)}>Сохранить в Поток</Action>
+      <Action secondary onClick={next}>Перейти к шагу 5</Action>
     </div>
   </>;
 }

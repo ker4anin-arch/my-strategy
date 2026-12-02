@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { ArrowRight, Check, Copy, X } from 'lucide-react';
 import { defaultPrompt, example, steps } from './content';
 import { Context, Home, Plan, Prism, Reflect, StepNav, Team, Understand } from './screens';
-import { Strategist, type StrategistStage } from './Strategist';
 import { WorkspaceGate, workspaceRequest, type Account, type SavedArtifact } from './Workspace';
 import './style.css';
 
@@ -187,13 +186,12 @@ function App({ user }: { user: Account | null }) {
           {route === 'understand' && <Understand next={() => navigate('context')} />}
           {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => void saveContext('reflect')} save={user ? () => void saveContext() : undefined} disabled={!contextReady || savingContext} />}
           {route === 'reflect' && <Reflect personalized={communityRole} prism={() => navigate('prism')} next={() => navigate('plan')} />}
-          {route === 'prism' && <Prism prompt={progress.prompt} update={prompt => setProgress(previous => ({ ...previous, prompt }))} role={progress.role} show={show} save={save} />}
-          {route === 'plan' && <Plan personalized={communityRole} save={save} show={show} />}
+          {route === 'prism' && <Prism prompt={progress.prompt} update={prompt => setProgress(previous => ({ ...previous, prompt }))} role={progress.role} show={show} save={save} saveAnswer={lines => void save('Заметки', lines, 'generated')} />}
+          {route === 'plan' && <Plan personalized={communityRole} save={save} show={show} next={() => navigate('team')} />}
           {route === 'team' && <Team selected={progress.team} toggle={title => setProgress(previous => ({
             ...previous,
             team: previous.team.includes(title) ? previous.team.filter(item => item !== title) : [...previous.team, title],
           }))} save={save} share={share} />}
-          <Strategist stage={route as StrategistStage} role={progress.role} prompt={progress.prompt} team={progress.team} save={(kind, lines) => void save(kind, lines, 'generated')} />
         </div>
       </main>}
     <DetailDialog detail={detail} close={() => setDetail(null)} />
