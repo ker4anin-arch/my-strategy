@@ -312,3 +312,26 @@ button:disabled { cursor: default; opacity: .65; }
 .strategy-evidence { display: grid; gap: 8px; list-style: none; padding: 0; margin: 10px 0; font-size: 13px; overflow-wrap: anywhere; }
 .strategy-evidence a { color: #155e39; font-weight: 650; text-decoration: underline; }
 .strategy-evidence blockquote { margin: 4px 0 0; padding-left: 9px; border-left: 2px solid #97c5b6; color: var(--muted); line-height: 1.4; }
+
+/* Ответ AI Стратега занимает всю ширину сетки: в узкой колонке абзацы
+   превращались в вертикальную простыню и разбор был нечитаем. Призменная
+   сетка перестраивается: ответ сверху, контекст и примеры — под ним. */
+@media (min-width: 901px) {
+  .prism-grid:has(.strategist-answer) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prism-grid:has(.strategist-answer) > section:nth-child(2) { grid-column: 1 / -1; order: -1; }
+}
+@media (max-width: 900px) {
+  .prism-grid:has(.strategist-answer) { grid-template-columns: minmax(0, 1fr); }
+}
+.strategist-answer article { padding: 15px 0; border-top: 1px solid var(--line); }
+.strategist-answer article:first-of-type { border-top: 0; }
+.strategist-answer article h4 { margin-bottom: 8px; }
+.strategist-answer article p { max-width: 82ch; line-height: 1.62; font-size: 15px; }
+.strategy-evidence { max-width: 82ch; }
+/* На узком экране подписи шагов рвались посреди слова («Переосмысл и»).
+   Полоса шагов прокручивается по горизонтали, а слова остаются целыми. */
+@media (max-width: 590px) {
+  .journey { grid-template-columns: repeat(5, minmax(94px, 1fr)); overflow-x: auto; justify-content: start; }
+  .journey button { overflow-wrap: normal; word-break: keep-all; hyphens: none; font-size: 12px; }
+  .journey strong { max-width: none; }
+}

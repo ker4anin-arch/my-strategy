@@ -25,6 +25,36 @@ function chunks(text) {
   return result;
 }
 
+// Строки PDF собираются в смысловые куски: заголовок остаётся рядом со своим телом,
+// строка-продолжение приклеивается к предыдущей, а длинные абзацы делятся по концу
+// предложения. Так модель получает непрерывный текст, который можно цитировать дословно.
+function linesToChunks(text) {
+  const result = [];
+  let buffer = '';
+  const flush = () => {
+    const value = normalizeEvidence(buffer);
+    if (value) result.push(value);
+    buffer = '';
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) {
+      if (buffer.length >= 200) flush();
+      continue;
+    }
+    if (/^\d{1,3}$/u.test(line)) continue;
+    if (/^Стратегия развития Сбера 2029\s*\d*\s*$/u.test(line)) continue;
+    if (!buffer) {
+      buffer = line;
+      continue;
+    }
+    buffer += ' ' + line;
+    if (buffer.length >= 900 || (/[.!?;:]$/u.test(line) && buffer.length >= 320)) flush();
+  }
+  flush();
+  return result;
+}
+
 function pdfPages(raw) {
   const pages = raw.split('\f');
   const isSberStrategy = pages[1]?.includes('Куда мы идём: целевое состояние 2029') &&
@@ -46,10 +76,9 @@ function pdfPages(raw) {
       else section = 'Ограничение ответственности';
     }
     const clean = page
-      .replace(/^\s*Стратегия развития Сбера 2029[ \t]+\d+[ \t]*\r?\n/, '')
-      .replace(/(\p{Ll})-\r?\n[ \t]*(?=\p{Ll})/gu, '$1')
-      .replace(/(^|\n)([ \t]*)([А-Я]) {1,2}(?=[а-яё]{3,})/g, '$1$2$3');
-    return chunks(clean).map(text => ({ section, page: number, text }));
+      .replace(/^\s*Стратегия развития Сбера 2029[ \t]+\d*[ \t]*\r?\n/gm, '')
+      .replace(/(\p{Ll})-\r?\n[ \t]*(?=\p{Ll})/gu, '$1');
+    return linesToChunks(clean).map(text => ({ section, page: number, text }));
   });
 }
 
@@ -59,7 +88,8 @@ try {
   const passages = [];
   let raw;
   if (extension === '.pdf') {
-    ({ stdout: raw } = await promisify(execFile)('pdftotext', ['-layout', '-enc', 'UTF-8', resolve(path), '-'],
+    // Без -layout: колоночный режим перемешивает ячейки таблиц и делает цитаты невозможными.
+    ({ stdout: raw } = await promisify(execFile)('pdftotext', ['-enc', 'UTF-8', resolve(path), '-'],
       { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }));
     passages.push(...pdfPages(raw));
   } else if (['.txt', '.md'].includes(extension)) {

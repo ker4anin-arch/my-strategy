@@ -81,7 +81,7 @@ export function ContextUploads({ signedIn, onPlan }: { signedIn: boolean; onPlan
   }
 
   return <section className="context-uploads" aria-label="Файлы контекста">
-    <input ref={input} hidden type="file" accept=".txt,.csv,.xlsx" onChange={event => void upload(event)} />
+    <input ref={input} hidden type="file" accept=".txt,.csv,.xlsx" aria-label="Загрузить файл контекста" onChange={event => void upload(event)} />
     <button className="mini data-row upload-context" type="button" disabled={busy || loading || documents.length >= maxFiles} onClick={() => input.current?.click()}>
       <IconTile icon={Upload} /><strong>Загрузить контекст</strong>
     </button>
