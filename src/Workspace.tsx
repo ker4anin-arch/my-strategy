@@ -41,7 +41,7 @@ function AccountForm({ login }: { login: (account: Account) => void }) {
     }
   }
 
-  return <main className="panel account-panel">
+  return <main className="panel account-panel account-login">
     <h1>Вход в «Мою стратегию»</h1>
     <p>Почту и пароль выдаёт администратор пилота.</p>
     <form onSubmit={submit}>
@@ -50,6 +50,9 @@ function AccountForm({ login }: { login: (account: Account) => void }) {
       {pending ? <p role="status">Входим…</p> : <Action type="submit">Войти</Action>}
     </form>
     {error && <p role="alert">{error}</p>}
+    <button type="button" className="account-back" onClick={() => { window.location.hash = 'start'; }}>
+      ← Вернуться на главную
+    </button>
   </main>;
 }
 
