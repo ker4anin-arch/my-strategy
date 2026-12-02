@@ -395,13 +395,21 @@ button:disabled { cursor: default; opacity: .65; }
 /* Форма входа была слишком крупной и вытесняла экран. Панель компактнее, но
    остаётся в рамках WCAG: поля не ниже 44 px, шрифт ввода 16 px (без зума на iOS),
    видимый фокус и контраст текста сохранены. */
-.account-panel { width: min(92vw, 430px); margin: clamp(26px, 8vh, 84px) auto; padding: clamp(18px, 2.6vw, 26px); }
+.account-panel { width: min(92vw, 720px); margin: clamp(26px, 8vh, 84px) auto; padding: clamp(18px, 2.6vw, 26px); }
 .account-panel h1 { font-size: clamp(21px, 2.3vw, 27px); margin-bottom: 6px; }
 .account-panel > p { font-size: 14px; line-height: 1.45; margin: 0; }
 .account-panel label { font-size: 14px; gap: 6px; }
 .account-panel input { min-height: 44px; font-size: 16px; padding: 10px 12px; }
 .account-panel form { gap: 12px; margin: 16px 0 12px; }
 .account-panel form .action { min-height: 44px; justify-self: stretch; }
-.account-panel input:focus-visible, .account-panel .action:focus-visible, .account-back:focus-visible { outline: 2px solid #0c7f45; outline-offset: 2px; }
-.account-back { margin-top: 4px; padding: 10px 0; min-height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: #155e39; text-decoration: underline; cursor: pointer; }
-.account-back:hover { color: #0b3b2e; }
+.account-panel input:focus-visible, .account-panel .action:focus-visible { outline: 2px solid #0c7f45; outline-offset: 2px; }
+/* Экран входа по центру окна, а не у верхней кромки. */
+.account-screen { min-height: 100vh; display: grid; place-items: center; padding: clamp(16px, 4vw, 32px); }
+.account-screen .account-panel { margin: 0; }
+.account-login { width: min(92vw, 430px); }
+.account-library { width: min(94vw, 1180px); }
+.account-library .artifact-list button { width: 100%; }
+.account-library .account-issued { width: 100%; box-sizing: border-box; }
+.account-library .account-issued ul { margin: 0; padding-left: 20px; }
+.account-login .action { min-height: 44px; font-size: 16px; }
+.account-login .action.secondary { width: 100%; min-height: 44px; font-size: 15px; margin-top: 4px; background: #f6fbf8; border-color: #cfe3d8; }

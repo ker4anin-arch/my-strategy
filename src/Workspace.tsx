@@ -50,9 +50,7 @@ function AccountForm({ login }: { login: (account: Account) => void }) {
       {pending ? <p role="status">Входим…</p> : <Action type="submit">Войти</Action>}
     </form>
     {error && <p role="alert">{error}</p>}
-    <button type="button" className="account-back" onClick={() => { window.location.hash = 'start'; }}>
-      ← Вернуться на главную
-    </button>
+    <Action secondary onClick={() => { window.location.hash = 'start'; }}>Вернуться на главную</Action>
   </main>;
 }
 
@@ -81,11 +79,11 @@ export function WorkspaceGate({ children }: { children: (user: Account | null) =
     }
   }
 
-  if (!session) return <main className="panel account-panel">
+  if (!session) return <div className="account-screen"><main className="panel account-panel">
     {error ? <><p role="alert">{error}</p><Action onClick={() => { setError(''); setAttempt(value => value + 1); }}>Повторить</Action></>
       : <p role="status">Проверяем сессию…</p>}
-  </main>;
-  if (session.enabled && !session.user) return <AccountForm login={user => setSession({ enabled: true, user })} />;
+  </main></div>;
+  if (session.enabled && !session.user) return <div className="account-screen"><AccountForm login={user => setSession({ enabled: true, user })} /></div>;
   return <>
     {session.user && <div className="account-bar">
       <span>{session.user.email}</span>
@@ -177,7 +175,7 @@ function ArtifactLibrary() {
     }
   }
 
-  return <main className="panel account-panel">
+  return <main className="panel account-panel account-library">
     <h1>Мои черновики</h1>
     {error && <p role="alert">{error}</p>}
     {!list && !error && <p role="status">Загружаем черновики…</p>}
