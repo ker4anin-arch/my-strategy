@@ -5,6 +5,7 @@ import { defaultPrompt, example, steps } from './content';
 import { Context, Home, Prism, Reflect, StepNav, Team, Understand } from './screens';
 import { WorkspaceGate, workspaceRequest, type Account, type SavedArtifact } from './Workspace';
 import { Plan } from './Plan';
+import { Landing } from './Landing';
 import './style.css';
 
 type Artifact = { kind: string; lines: string[] };
@@ -26,7 +27,19 @@ function readProgress(): Progress {
 
 function getRoute() {
   const hash = window.location.hash.slice(1);
-  return hash === 'prism' || steps.some(step => step.route === hash) ? hash : '';
+  return hash === 'prism' || hash === 'start' || steps.some(step => step.route === hash) ? hash : '';
+}
+
+const landingKey = 'my-strategy.landing.v1';
+
+function firstRoute() {
+  const route = getRoute();
+  if (route) return route;
+  try {
+    return window.localStorage.getItem(landingKey) ? '' : 'start';
+  } catch {
+    return 'start';
+  }
 }
 
 function DetailDialog({ detail, close }: { detail: Detail | null; close: () => void }) {
@@ -58,7 +71,7 @@ function DetailDialog({ detail, close }: { detail: Detail | null; close: () => v
 }
 
 function App({ user }: { user: Account | null }) {
-  const [route, setRoute] = useState(getRoute);
+  const [route, setRoute] = useState(firstRoute);
   const [progress, setProgress] = useState(() => user ? { ...initial, role: '' } : readProgress());
   const [contextReady, setContextReady] = useState(!user);
   const [error, setError] = useState('');
@@ -177,6 +190,7 @@ function App({ user }: { user: Account | null }) {
     <header className="site-header">
       <a className="brand" href="#" aria-label="Сбер, Моя стратегия — главная"><span className="sber"><span className="sber-mark"><Check /></span>СБЕР</span><strong>Моя стратегия</strong></a>
       <a className="strategy-link" href={officialStrategy} target="_blank" rel="noreferrer">Стратегия 2029 <ArrowRight /></a>
+      <button className="strategy-link story-link" onClick={() => { window.location.hash = 'start'; }}>Как это работает</button>
     </header>
     {error && <p className="account-error" role="alert">{error}</p>}
     {savingArtifact && <p className="account-error" role="status">Сохраняем черновик…</p>}
@@ -199,4 +213,23 @@ function App({ user }: { user: Account | null }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<WorkspaceGate>{user => <App user={user} />}</WorkspaceGate>);
+function Root() {
+  const [route, setRoute] = useState(() => firstRoute());
+  useEffect(() => {
+    const sync = () => setRoute(getRoute());
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+  if (route === 'start') {
+    return <Landing onFinish={() => {
+      try {
+        window.localStorage.setItem(landingKey, 'done');
+      } catch { }
+      window.location.hash = '';
+      setRoute('');
+    }} />;
+  }
+  return <WorkspaceGate>{user => <App user={user} />}</WorkspaceGate>;
+}
+
+createRoot(document.getElementById('root')!).render(<Root />);
