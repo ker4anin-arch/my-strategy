@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ArrowRight, Check, Copy, X } from 'lucide-react';
+import { defaultPrompt, example, steps } from './content';
+import { Context, Home, Plan, Prism, Reflect, StepNav, Team, Understand } from './screens';
+import { Strategist, type StrategistStage } from './Strategist';
+import './style.css';
+
+type Artifact = { kind: string; lines: string[] };
+type Progress = { role: string; prompt: string; visited: number[]; team: string[]; artifacts: Artifact[] };
+type Detail = { title: string; lines: string[]; message?: string; copy?: boolean };
+
+const storageKey = 'my-strategy.v1';
+const initial: Progress = { role: example, prompt: defaultPrompt, visited: [], team: [], artifacts: [] };
+const officialStrategy = 'https://www.sberbank.com/ru/investor-relations/corporate-governance/investor-day/strategy';
+
+function readProgress(): Progress {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Partial<Progress> | null;
+    return { ...initial, ...saved };
+  } catch {
+    return initial;
+  }
+}
+
+function getRoute() {
+  const hash = window.location.hash.slice(1);
+  return hash === 'prism' || steps.some(step => step.route === hash) ? hash : '';
+}
+
+function DetailDialog({ detail, close }: { detail: Detail | null; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [copyStatus, setCopyStatus] = useState('');
+  useEffect(() => {
+    const dialog = ref.current;
+    if (detail && !dialog?.open) dialog?.showModal();
+    if (!detail && dialog?.open) dialog.close();
+  }, [detail]);
+
+  return <dialog ref={ref} onClose={() => { setCopyStatus(''); close(); }} aria-labelledby="dialog-title">
+    {detail && <>
+      <button className="dialog-close" aria-label="Закрыть" onClick={() => ref.current?.close()}><X /></button>
+      <h2 id="dialog-title">{detail.title}</h2>
+      {detail.message && <p>{detail.message}</p>}
+      <ul>{detail.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
+      {detail.copy && <button className="action" onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(detail.lines.join('\n'));
+          setCopyStatus('Скопировано');
+        } catch {
+          setCopyStatus('Выдели текст выше и скопируй вручную.');
+        }
+      }}><Copy /> Скопировать текст</button>}
+      <p role="status">{copyStatus}</p>
+    </>}
+  </dialog>;
+}
+
+function App() {
+  const [route, setRoute] = useState(getRoute);
+  const [progress, setProgress] = useState(readProgress);
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [storageAvailable, setStorageAvailable] = useState(true);
+  const current = route === 'prism' ? 2 : steps.findIndex(step => step.route === route);
+  const communityRole = /комьюнити|devrel|сообществ|коммуникац/i.test(progress.role);
+
+  useEffect(() => {
+    function onRouteChange() {
+      setRoute(getRoute());
+      window.scrollTo(0, 0);
+    }
+    function syncProgress(event: StorageEvent) {
+      if (event.key === storageKey) setProgress(readProgress());
+    }
+    window.addEventListener('hashchange', onRouteChange);
+    window.addEventListener('storage', syncProgress);
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('storage', syncProgress);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (current < 0) return;
+    setProgress(previous => previous.visited.includes(current) ? previous : { ...previous, visited: [...previous.visited, current] });
+  }, [current]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(progress));
+      setStorageAvailable(true);
+    } catch {
+      setStorageAvailable(false);
+    }
+  }, [progress]);
+
+  function navigate(next: string) {
+    if (next !== route) window.location.hash = next;
+  }
+
+  function show(title: string, lines: string[]) {
+    setDetail({ title, lines });
+  }
+
+  function save(kind: string, lines: string[]) {
+    setProgress(previous => {
+      const match = previous.artifacts.find(artifact => artifact.kind === kind && JSON.stringify(artifact.lines) === JSON.stringify(lines));
+      return match ? previous : { ...previous, artifacts: [...previous.artifacts, { kind, lines }] };
+    });
+    setDetail({ title: kind, lines, message: storageAvailable ? 'Сохранено в этом браузере. Это демонстрационная версия.' : 'Данные доступны в текущем сеансе. Хранилище браузера недоступно.' });
+  }
+
+  function share(lines: string[]) {
+    setDetail({ title: 'Отправить коллегам', lines, message: 'Скопируй описание инициативы и отправь его в удобном канале.', copy: true });
+  }
+
+  return <>
+    <div className="background" aria-hidden="true"><i /><i /><i /></div>
+    <header className="site-header">
+      <a className="brand" href="#" aria-label="Сбер, Моя стратегия — главная"><span className="sber"><span className="sber-mark"><Check /></span>СБЕР</span><strong>Моя стратегия</strong></a>
+      <a className="strategy-link" href={officialStrategy} target="_blank" rel="noreferrer">Стратегия 2029 <ArrowRight /></a>
+    </header>
+    {!route ? <Home start={() => navigate('understand')} navigate={navigate} /> :
+      <main className={'workspace ' + route + '-stage'}>
+        <StepNav current={current} complete={progress.visited} navigate={navigate} />
+        <div className="stage" key={route}>
+          {route === 'understand' && <Understand next={() => navigate('context')} />}
+          {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => navigate('reflect')} />}
+          {route === 'reflect' && <Reflect personalized={communityRole} prism={() => navigate('prism')} next={() => navigate('plan')} />}
+          {route === 'prism' && <Prism prompt={progress.prompt} update={prompt => setProgress(previous => ({ ...previous, prompt }))} role={progress.role} show={show} save={save} />}
+          {route === 'plan' && <Plan personalized={communityRole} save={save} show={show} />}
+          {route === 'team' && <Team selected={progress.team} toggle={title => setProgress(previous => ({
+            ...previous,
+            team: previous.team.includes(title) ? previous.team.filter(item => item !== title) : [...previous.team, title],
+          }))} save={save} share={share} />}
+          <Strategist stage={route as StrategistStage} role={progress.role} prompt={progress.prompt} team={progress.team} save={save} />
+        </div>
+      </main>}
+    <DetailDialog detail={detail} close={() => setDetail(null)} />
+  </>;
+}
+
+createRoot(document.getElementById('root')!).render(<App />);

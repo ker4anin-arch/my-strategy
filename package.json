@@ -1,0 +1,27 @@
+{
+  "name": "my-strategy",
+  "version": "1.0.0",
+  "description": "Концепция внутреннего AI-продукта для сотрудников Сбера. База продуктовых решений по состоянию на 2 декабря 2026 года. Это проектная документация, не официальная документация Сбера.",
+  "scripts": {
+    "dev": "node --use-env-proxy node_modules/vite/bin/vite.js",
+    "build": "tsc --noEmit && vite build",
+    "start": "node --use-env-proxy node_modules/vite/bin/vite.js preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ker4anin-arch/leksaseksa.git"
+  },
+  "type": "module",
+  "dependencies": {
+    "lucide-react": "^1.86.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "private": true
+}
