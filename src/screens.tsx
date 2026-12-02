@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, CodeXml, FileText, Layers, List, Megaphone, Send, Sparkles, Sprout, Target, TrendingUp, Triangle, UserRound, UsersRound, Zap } from 'lucide-react';
-import { changes, example, opportunities, recommendations, risks, steps, strategy } from './content';
+import { changes, example, opportunities, risks, steps, strategy } from './content';
 import { Strategist } from './Strategist';
 import { ContextUploads } from './ContextUploads';
 import { Action, Artwork, Checks, Heading, IconTile, InfoRows } from './ui';
@@ -67,34 +68,100 @@ const generalOpportunities = [
   { icon: Layers, title: 'Найди смежную команду', text: 'Проверь, есть ли похожая задача у коллег, и договорись об общем результате.' },
 ];
 
-export function Reflect({ prism, next, personalized }: { prism: () => void; next: () => void; personalized: boolean }) {
+export function Reflect({ prism, next, personalized }: { prism: () => void; next: (focus: string) => void; personalized: boolean }) {
+  const options = personalized ? opportunities : generalOpportunities;
+  const actions = personalized ? changes : [
+    { ...changes[0], items: ['Определить критерий успеха.', 'Проверить AI на одной повторяющейся задаче.'] },
+    { ...changes[1], items: ['Собирать обратную связь.', 'Обсуждать приоритеты со смежными командами.'] },
+    { ...changes[2], items: ['Сократить ручное дублирование.', 'Убрать отчёты без понятной цели.'] },
+  ];
+  const [picked, setPicked] = useState<number | null>(null);
+  const choice = picked === null ? null : actions[picked];
+  const focus = choice ? choice.title + ': ' + choice.items.join(' ') : '';
+
   return <>
-    <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="AI Стратег сопоставляет твою роль со Стратегией и показывает возможности и стоперы." />
+    <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Выбери одно изменение в работе — из него соберётся план на 90 дней со связкой со стратегией." />
+    <section className="panel reflect-intro">
+      <h2>Зачем это шаг</h2>
+      <ol className="reflect-steps">
+        <li>Видишь, где твоя роль может усилить вклад в стратегию.</li>
+        <li>Выбираешь одно изменение: начать, продолжить или сократить.</li>
+        <li>Дальше из этого изменения собирается план на 30, 60 и 90 дней по твоим материалам.</li>
+      </ol>
+    </section>
     <div className="strategy-grid">
-      <InfoRows heading="Где усилить вклад" items={personalized ? opportunities : generalOpportunities} />
+      <InfoRows heading="Где усилить вклад" items={options} />
       <InfoRows heading="Стоперы и риски" items={personalized ? risks : [
         { ...risks[0], title: 'Нет критерия успеха', text: 'Без исходной метрики сложно сравнить результаты до и после изменений.' },
         risks[1],
         { ...risks[2], title: 'Разные приоритеты команд' },
       ]} />
     </div>
-    <section className="panel changes"><h2>Что изменить в работе</h2>
-      <div className="three-columns">{(personalized ? changes : [
-        { ...changes[0], items: ['Определить критерий успеха.', 'Проверить AI на одной повторяющейся задаче.'] },
-        { ...changes[1], items: ['Собирать обратную связь.', 'Обсуждать приоритеты со смежными командами.'] },
-        { ...changes[2], items: ['Сократить ручное дублирование.', 'Убрать отчёты без понятной цели.'] },
-      ]).map(({ icon: Icon, title, items }) => <article className="mini" key={title}><h3><Icon />{title}</h3><Checks items={items} /></article>)}</div>
+    <section className="panel changes"><h2>Выбери одно изменение для плана</h2>
+      <div className="three-columns" role="radiogroup" aria-label="Изменение для плана">
+        {actions.map(({ icon: Icon, title, items }, index) => <button type="button" role="radio" aria-checked={picked === index}
+          key={title} className={'mini change-card' + (picked === index ? ' selected' : '')} onClick={() => setPicked(index)}>
+          <h3><Icon />{title}</h3>
+          <Checks items={items} />
+        </button>)}
+      </div>
     </section>
-    <div className="actions"><Action onClick={next}>Сформировать план</Action><Action secondary icon={Sparkles} onClick={prism}>Стратегическая призма</Action></div>
+    <div className="reflect-next">
+      <p>{choice
+        ? 'В план попадёт «' + choice.title + '». Дальше соберём шаги на 30, 60 и 90 дней из твоих материалов.'
+        : 'Выбери карточку выше: без выбора план получится общим и без твоей работы.'}</p>
+      <div className="actions">
+        <Action onClick={() => next(focus)} disabled={!choice}>Взять в план</Action>
+        <Action secondary icon={Sparkles} onClick={prism}>Нужны варианты и риски — в призму</Action>
+      </div>
+    </div>
   </>;
 }
-
 const sources = [
-  { icon: List, title: 'Задачи', count: '12 активных', examples: ['Подготовить квартальный цикл мероприятий', 'Описать метрики сообщества', 'Собрать обратную связь от команд'] },
-  { icon: FileText, title: 'Заметки', count: '8 материалов', examples: ['Идеи для сообщества', 'Примеры AI-практик', 'Вопросы для интервью'] },
-  { icon: CalendarDays, title: 'Автопротоколы', count: '5 встреч', examples: ['Синхронизация с продуктом', 'Итоги встречи с комьюнити', 'Обсуждение пилота'] },
-  { icon: Zap, title: 'Поток', count: '3 инициативы', examples: ['База практик', 'Цикл встреч с командами', 'Пилот совместной инициативы'] },
+  { icon: List, title: 'Задачи', noun: ['активная', 'активные', 'активных'] },
+  { icon: FileText, title: 'Заметки', noun: ['материал', 'материала', 'материалов'] },
+  { icon: CalendarDays, title: 'Автопротоколы', noun: ['встреча', 'встречи', 'встреч'] },
+  { icon: Zap, title: 'Поток', noun: ['инициатива', 'инициативы', 'инициатив'] },
 ];
+
+type SavedArtifact = { id: string; kind: string; created_at: string };
+type ContextFile = { id: string; name: string; kind: string; summary: string };
+
+function readLocalDocuments(): ContextFile[] {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem('my-strategy.context-documents.v1') ?? 'null');
+    return Array.isArray(saved) ? saved.map((item: { name?: string; kind?: string; summary?: string }, index: number) => ({
+      id: 'local-' + index,
+      name: typeof item?.name === 'string' && item.name ? item.name : 'Файл ' + (index + 1),
+      kind: typeof item?.kind === 'string' ? item.kind : 'text',
+      summary: typeof item?.summary === 'string' ? item.summary : '',
+    })) : [];
+  } catch {
+    return [];
+  }
+}
+
+function plural(count: number, forms: string[]) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return forms[0];
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
+  return forms[2];
+}
+
+function readLocalArtifacts(): SavedArtifact[] {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem('my-strategy.v1') ?? 'null');
+    const items = Array.isArray(saved?.artifacts) ? saved.artifacts : [];
+    return items.map((item: { kind?: string }, index: number) => ({
+      id: 'local-' + index,
+      kind: typeof item?.kind === 'string' ? item.kind : '',
+      created_at: '',
+    }));
+  } catch {
+    return [];
+  }
+}
 const analyses = [
   { icon: CircleCheck, title: 'На что уже работает', text: 'Регулярные встречи помогают командам обмениваться опытом, а заметки сохраняют выводы.' },
   { icon: CircleAlert, title: 'Что упущено', text: 'У части мероприятий пока нет измеримой цели, а выводы встреч не всегда становятся задачами.' },
@@ -105,6 +172,49 @@ export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, 
   prompt: string; update: (value: string) => void; role: string; signedIn: boolean; openPlan: () => void; saveAnswer: (lines: string[]) => void;
   show: (title: string, lines: string[]) => void; save: (kind: string, lines: string[]) => void;
 }) {
+  const [saved, setSaved] = useState<SavedArtifact[] | null>(null);
+  const [files, setFiles] = useState<ContextFile[]>([]);
+
+  useEffect(() => {
+    if (!signedIn) {
+      setSaved(readLocalArtifacts());
+      setFiles(readLocalDocuments());
+      return;
+    }
+    let active = true;
+    const headers = { 'X-Strategy-Client': 'workspace' };
+    fetch('/api/workspace/artifacts', { headers })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error()))
+      .then((result: { artifacts?: SavedArtifact[] }) => { if (active) setSaved(result.artifacts ?? []); })
+      .catch(() => { if (active) setSaved([]); });
+    fetch('/api/workspace/context-documents', { headers })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error()))
+      .then((result: { documents?: ContextFile[] }) => { if (active) setFiles(result.documents ?? []); })
+      .catch(() => { if (active) setFiles([]); });
+    return () => { active = false; };
+  }, [signedIn]);
+
+  // Рекомендации собираются только из того, что человек реально загрузил и сохранил:
+  // никаких заранее написанных примеров и выдуманных приоритетов.
+  const advice: { icon: typeof FileText; title: string; text: string }[] = [];
+  files.slice(0, 3).forEach(file => {
+    advice.push({
+      icon: FileText,
+      title: 'Разобрать «' + file.name + '»',
+      text: (file.summary ? file.summary + '. ' : '') + 'Выдели одно действие и метрику, которую проверишь через месяц.',
+    });
+  });
+  (saved ?? []).slice(0, 2).forEach(item => {
+    advice.push({
+      icon: Zap,
+      title: 'Доработать черновик: ' + item.kind,
+      text: (item.created_at ? new Date(item.created_at).toLocaleString('ru-RU') + '. ' : '') + 'Проверь, что у задач есть владелец и срок.',
+    });
+  });
+  if (role.trim()) {
+    advice.push({ icon: Target, title: 'Сверить роль с приоритетами', text: role.trim().slice(0, 180) });
+  }
+
   return <>
     <div className="prism-intro">
       <Heading badge={<><Sparkles /> AI Стратег</>} accent="Стратегическая призма" description="Посмотри на свои задачи, заметки и автопротоколы через призму стратегии — и получи рекомендации от AI Стратега." />
@@ -113,13 +223,24 @@ export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, 
     <div className="three-columns prism-grid">
       <section className="panel"><h2>Подключённый контекст</h2>
         <ContextUploads signedIn={signedIn} onPlan={openPlan} />
-        {sources.map(({ icon, title, count, examples }) => <button className="data-row mini" key={title} onClick={() => show(title + ' · пример данных', examples)}>
-          <IconTile icon={icon} /><strong>{title}</strong><small>{count}</small><span aria-hidden="true">›</span>
-        </button>)}
-        <div className="harness"><h3>Личный harness</h3><div>
-          <button className="chip" onClick={() => show('Роль', [role || 'Контекст роли ещё не заполнен.'])}><UserRound />Роль</button>
-          <button className="chip" onClick={() => show('Команда · пример', ['Внутренние коммуникации', 'Комьюнити и DevRel'])}><UsersRound />Команда</button>
-          <button className="chip" onClick={() => show('Приоритеты · пример', ['Обмен практиками', 'Связь инициатив с задачами команд'])}><Target />Приоритеты</button>
+        {sources.map(({ icon, title, noun }) => {
+          const items = (saved ?? []).filter(item => item.kind === title);
+          const connected = title !== 'Автопротоколы';
+          const count = connected ? items.length : 0;
+          const label = !connected ? 'не подключены' : saved === null ? '…' : count + ' ' + plural(count, noun);
+          const lines = !connected
+            ? ['Автопротоколы пока не подключены — данных нет.']
+            : items.length
+              ? items.map(item => item.created_at ? new Date(item.created_at).toLocaleString('ru-RU') : 'Сохранено в этом браузере')
+              : ['Пока ничего не сохранено.'];
+          return <button className="data-row mini" key={title} onClick={() => show(title, lines)}>
+            <IconTile icon={icon} /><strong>{title}</strong><small>{label}</small><span aria-hidden="true">›</span>
+          </button>;
+        })}
+        <div className="harness"><h3>Мой контекст</h3><div>
+          {role.trim()
+            ? <button className="chip" onClick={() => show('Роль', [role])}><UserRound />Роль</button>
+            : <span className="harness-empty">Роль не заполнена — укажи её на шаге «Примерь на себя».</span>}
         </div></div>
       </section>
       <section className="panel"><h2><label htmlFor="strategist-prompt">Запрос в AI Стратег</label></h2>
@@ -129,23 +250,26 @@ export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, 
         </div>
         <Strategist role={role} prompt={prompt} save={saveAnswer} />
         {analyses.map(({ icon, title, text }) => <details className="mini disclosure" key={title}>
-          <summary><IconTile icon={icon} />{title}<span aria-hidden="true">›</span></summary><p>{text}</p>
+          <summary><IconTile icon={icon} />{title}<span className="chevron" aria-hidden="true">›</span></summary><p>{text}</p>
         </details>)}
       </section>
-      <section className="panel"><h2>Примеры рекомендаций</h2>
-        {recommendations.map(({ icon, title, priority, text }) => <button className="data-row mini recommendation" key={title} onClick={() => show(title, [text])}>
-          <IconTile icon={icon} /><span>{title}</span>{priority ? <small className={'priority ' + (priority === 'Высокий' ? 'high' : '')}>{priority} приоритет</small> : <span aria-hidden="true">›</span>}
-        </button>)}
+      <section className="panel"><h2>Что делать дальше</h2>
+        {advice.length
+          ? advice.map(item => <button className="data-row mini recommendation" key={item.title} onClick={() => show(item.title, [item.text])}>
+            <IconTile icon={item.icon} /><span>{item.title}</span><span aria-hidden="true">›</span>
+          </button>)
+          : <p className="advice-empty">Загрузи файл контекста или сохрани черновик — рекомендации появятся из твоих материалов.</p>}
       </section>
     </div>
     <div className="actions">
-      <Action icon={CircleCheck} onClick={() => save('Задачи', recommendations.map(item => item.title))}>Создать задачи</Action>
-      <Action secondary icon={FileText} onClick={() => save('Заметки', [prompt, ...recommendations.map(item => item.title)].filter(Boolean))}>Сохранить в Заметки</Action>
-      <Action secondary icon={Zap} onClick={() => save('Поток', recommendations.map(item => item.title))}>Открыть в Потоке</Action>
+      {advice.length > 0 && <>
+        <Action icon={CircleCheck} onClick={() => save('Задачи', advice.map(item => item.title))}>Создать задачи</Action>
+        <Action secondary icon={FileText} onClick={() => save('Заметки', [prompt, ...advice.map(item => item.title)].filter(Boolean))}>Сохранить в Заметки</Action>
+        <Action secondary icon={Zap} onClick={() => save('Поток', advice.map(item => item.title))}>Открыть в Потоке</Action>
+      </>}
     </div>
   </>;
 }
-
 const teamRoles = [
   { icon: UsersRound, title: 'Комьюнити' }, { icon: CodeXml, title: 'DevRel' },
   { icon: Megaphone, title: 'Внутренние коммуникации' }, { icon: UserRound, title: 'HRBP' }, { icon: Layers, title: 'Продукт' },

@@ -60,6 +60,14 @@ export function WorkspaceGate({ children }: { children: (user: Account | null) =
   const [panel, setPanel] = useState<'admin' | 'artifacts' | null>(null);
   const [attempt, setAttempt] = useState(0);
 
+  // Панель черновиков и админки живёт в состоянии, а не в маршруте: без этой
+  // синхронизации браузерный «назад» менял URL, но экран оставался прежним.
+  useEffect(() => {
+    const reset = () => setPanel(null);
+    window.addEventListener('hashchange', reset);
+    return () => window.removeEventListener('hashchange', reset);
+  }, []);
+
   useEffect(() => {
     let active = true;
     workspaceRequest<{ enabled: boolean; user: Account | null }>('session')
@@ -92,13 +100,13 @@ export function WorkspaceGate({ children }: { children: (user: Account | null) =
       <button onClick={() => void logout()}>Выйти</button>
     </div>}
     {error && <p role="alert" className="account-error">{error}</p>}
-    {panel === 'admin' && <AccountAdmin />}
-    {panel === 'artifacts' && <ArtifactLibrary />}
+    {panel === 'admin' && <AccountAdmin onClose={() => setPanel(null)} />}
+    {panel === 'artifacts' && <ArtifactLibrary onClose={() => setPanel(null)} />}
     <div hidden={panel !== null} key={session.user?.id ?? 'demo'}>{children(session.user)}</div>
   </>;
 }
 
-function AccountAdmin() {
+function AccountAdmin({ onClose }: { onClose: () => void }) {
   const [accounts, setAccounts] = useState<Member[]>([]);
   const [issued, setIssued] = useState<{ account: Member; password: string }>();
   const [error, setError] = useState('');
@@ -149,7 +157,7 @@ function AccountAdmin() {
   </main>;
 }
 
-function ArtifactLibrary() {
+function ArtifactLibrary({ onClose }: { onClose: () => void }) {
   const [list, setList] = useState<ArtifactSummary[]>();
   const [opened, setOpened] = useState<SavedArtifact>();
   const [error, setError] = useState('');

@@ -7,9 +7,17 @@ import { Action, Artwork, Heading } from './ui';
 import type { SavedArtifact } from './Workspace';
 import { evidenceLines, StrategyEvidence, type StrategySection } from './StrategyEvidence';
 
-export function Plan({ signedIn, role, save, show, upload, next }: {
+function planFields(text: string) {
+  const grab = (label: string) => {
+    const match = new RegExp('^\\s*' + label + '\\s*:\\s*(.+)$', 'im').exec(text);
+    return match?.[1]?.trim() ?? '';
+  };
+  return { action: grab('Действие'), work: grab('Моя работа'), metric: grab('Метрика'), basis: grab('Опора') };
+}
+export function Plan({ signedIn, role, focus, save, show, upload, next }: {
   signedIn: boolean;
   role: string;
+  focus: string;
   save: (kind: string, lines: string[], source?: SavedArtifact['source']) => void;
   show: (title: string, lines: string[]) => void;
   upload: () => void;
@@ -49,7 +57,7 @@ export function Plan({ signedIn, role, save, show, upload, next }: {
           headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
           body: JSON.stringify({
             stage: 'plan',
-            text: 'Составь план на 30, 60 и 90 дней из загруженных материалов. В каждом разделе обоснуй действие конкретным содержимым файла и укажи имя файла.',
+            text: 'Составь план на 30, 60 и 90 дней из загруженных материалов.' + (focus ? ' Выбранное изменение: ' + focus : '') + ' В каждом разделе обоснуй действие конкретным содержимым файла и укажи имя файла.',
             context: role,
           }),
         });
@@ -93,15 +101,24 @@ export function Plan({ signedIn, role, save, show, upload, next }: {
       <div className="split">
         <section className="panel plan"><h2>Мой план</h2>
           {steps.length === 0 ? <p>{signedIn ? 'При подключённом GigaChat содержимое файлов отправится в модель для составления плана.' : 'Сформируй черновик по фрагментам файлов.'}</p> : <>
-            <p className="plan-provenance">{generated ? 'Черновик с источниками Стратегии 2029' : 'Черновик по файлам · без сверки со стратегией'}</p>
+            <p className="plan-provenance">{generated ? 'Черновик с источниками Стратегии 2029' : 'Черновик по файлам · без сверки со стратегией'}{focus ? ' · Изменение: ' + focus.slice(0, 120) : ''}</p>
             <div className="three-columns">{steps.map((step, index) => {
               const Icon = [Zap, Target, Flag][index];
-              return <div key={step.days}><h3><Icon />{step.days} дней</h3>
+              const fields = planFields(step.detail);
+              const russian = /[А-Яа-яЁё]/.test(fields.action);
+              const title = russian ? fields.action : (fields.work ? fields.work.split(/[.;]/)[0] : step.title);
+              return <div key={step.days} className="plan-card"><h3><Icon />{step.days} дней</h3>
                 <button type="button" className="mini plan-task" onClick={() => show(step.days + ' дней', [step.detail, ...(step.source ? ['Файл: ' + step.source] : [])])}>
-                  <strong>{step.title}</strong>
+                  <strong>{title}</strong>
+                  {fields.work && <span className="plan-work">{fields.work}</span>}
+                  {fields.metric ? <span className="plan-metric">Метрика: {fields.metric}</span> : <span className="plan-metric muted">Метрика не указана</span>}
+                  {fields.basis && <span className="plan-basis">Опора: {fields.basis}</span>}
                   {step.source && <span className="chip">{step.source}</span>}
                 </button>
-                {step.citations && <StrategyEvidence citations={step.citations} />}
+                {step.citations?.length ? <details className="mini plan-evidence">
+                  <summary>Опора в стратегии · {step.citations.length}</summary>
+                  <StrategyEvidence citations={step.citations} />
+                </details> : null}
               </div>;
             })}</div>
           </>}

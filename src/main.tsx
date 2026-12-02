@@ -9,11 +9,11 @@ import { Landing } from './Landing';
 import './style.css';
 
 type Artifact = { kind: string; lines: string[] };
-type Progress = { role: string; prompt: string; visited: number[]; team: string[]; artifacts: Artifact[] };
+type Progress = { role: string; prompt: string; visited: number[]; team: string[]; artifacts: Artifact[]; focus: string };
 type Detail = { title: string; lines: string[]; message?: string; copy?: boolean };
 
 const storageKey = 'my-strategy.v1';
-const initial: Progress = { role: example, prompt: defaultPrompt, visited: [], team: [], artifacts: [] };
+const initial: Progress = { role: example, prompt: defaultPrompt, visited: [], team: [], artifacts: [], focus: '' };
 const officialStrategy = 'https://www.sberbank.com/ru/investor-relations/corporate-governance/investor-day/strategy';
 
 function readProgress(): Progress {
@@ -51,7 +51,9 @@ function DetailDialog({ detail, close }: { detail: Detail | null; close: () => v
     if (!detail && dialog?.open) dialog.close();
   }, [detail]);
 
-  return <dialog ref={ref} onClose={() => { setCopyStatus(''); close(); }} aria-labelledby="dialog-title">
+  return <dialog ref={ref}
+    onClick={event => { if (event.target === event.currentTarget) ref.current?.close(); }}
+    onClose={() => { setCopyStatus(''); close(); }} aria-labelledby="dialog-title">
     {detail && <>
       <button className="dialog-close" aria-label="Закрыть" onClick={() => ref.current?.close()}><X /></button>
       <h2 id="dialog-title">{detail.title}</h2>
@@ -190,7 +192,7 @@ function App({ user }: { user: Account | null }) {
     <header className="site-header">
       <a className="brand" href="#" aria-label="Сбер, Моя стратегия — главная"><span className="sber"><span className="sber-mark"><Check /></span>СБЕР</span><strong>Моя стратегия</strong></a>
       <a className="strategy-link" href={officialStrategy} target="_blank" rel="noreferrer">Стратегия 2029 <ArrowRight /></a>
-      <button className="strategy-link story-link" onClick={() => { window.location.hash = 'start'; }}>Как это работает</button>
+
     </header>
     {error && <p className="account-error" role="alert">{error}</p>}
     {savingArtifact && <p className="account-error" role="status">Сохраняем черновик…</p>}
@@ -200,9 +202,9 @@ function App({ user }: { user: Account | null }) {
         <div className="stage" key={route}>
           {route === 'understand' && <Understand next={() => navigate('context')} />}
           {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => void saveContext('reflect')} save={user ? () => void saveContext() : undefined} disabled={!contextReady || savingContext} />}
-          {route === 'reflect' && <Reflect personalized={communityRole} prism={() => navigate('prism')} next={() => navigate('plan')} />}
+          {route === 'reflect' && <Reflect personalized={communityRole} prism={() => navigate('prism')} next={focus => { setProgress(previous => ({ ...previous, focus })); navigate('plan'); }} />}
           {route === 'prism' && <Prism signedIn={Boolean(user)} openPlan={() => navigate('plan')} prompt={progress.prompt} update={prompt => setProgress(previous => ({ ...previous, prompt }))} role={progress.role} show={show} save={save} saveAnswer={lines => void save('Заметки', lines, 'generated')} />}
-          {route === 'plan' && <Plan signedIn={Boolean(user)} role={progress.role} save={save} show={show} upload={() => navigate('prism')} next={() => navigate('team')} />}
+          {route === 'plan' && <Plan signedIn={Boolean(user)} role={progress.role} focus={progress.focus} save={save} show={show} upload={() => navigate('prism')} next={() => navigate('team')} />}
           {route === 'team' && <Team selected={progress.team} toggle={title => setProgress(previous => ({
             ...previous,
             team: previous.team.includes(title) ? previous.team.filter(item => item !== title) : [...previous.team, title],

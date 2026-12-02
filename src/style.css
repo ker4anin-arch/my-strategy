@@ -161,7 +161,7 @@ textarea { display: block; width: 100%; resize: vertical; padding: 16px 20px; ba
 .prompt-box small { position: absolute; bottom: 10px; right: 13px; color: var(--muted); pointer-events: none; }
 .disclosure summary { cursor: pointer; list-style: none; }
 .disclosure summary::-webkit-details-marker { display: none; }
-.disclosure[open] summary > span:last-child { transform: rotate(90deg); }
+.disclosure[open] summary .chevron { transform: rotate(90deg); }
 .disclosure p { padding: 4px 12px 12px; font-size: 14px; }
 .plan, .team { padding: clamp(18px, 1.65vw, 28px); }
 .plan > h2 { margin-bottom: 20px; }
@@ -373,8 +373,7 @@ button:disabled { cursor: default; opacity: .65; }
 .feed-track { display: grid; gap: 12px; animation: feed-roll 34s linear infinite; }
 .landing-feed-list:hover .feed-track { animation-play-state: paused; }
 @keyframes feed-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-.feed-card { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 14px 16px; border-radius: 20px; background: rgba(255,255,255,.86); border: 1px solid rgba(11,59,46,.08); box-shadow: 0 14px 30px -22px rgba(11,59,46,.5); }
-.feed-icon { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 19px; }
+.feed-card { margin: 0; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.7); border: 1px solid rgba(11,59,46,.08); border-left: 2px solid rgba(12,127,69,.35); }
 .feed-card figcaption { display: grid; gap: 2px; min-width: 0; }
 .feed-card strong { font-size: 15px; color: #0b3b2e; }
 .feed-card small { font-size: 11px; color: #6b8579; text-transform: uppercase; letter-spacing: .1em; }
@@ -413,3 +412,57 @@ button:disabled { cursor: default; opacity: .65; }
 .account-library .account-issued ul { margin: 0; padding-left: 20px; }
 .account-login .action { min-height: 44px; font-size: 16px; }
 .account-login .action.secondary { width: 100%; min-height: 44px; font-size: 15px; margin-top: 4px; background: #f6fbf8; border-color: #cfe3d8; }
+
+/* Плотность интерфейса: элементы были заметно крупнее, чем нужно, экран
+   перегружался. Уменьшаем кнопки, карточки и вторичные контролы, сохраняя
+   минимальную цель нажатия 44 px по WCAG 2.5.8. */
+.action { min-height: 46px; font-size: 15px; padding: 10px clamp(16px, 2vw, 28px); border-radius: 28px; gap: 10px; }
+.action svg { width: 18px; height: 18px; }
+.hero .action { min-height: 50px; min-width: 210px; }
+.panel { padding: clamp(14px, 1.5vw, 21px); border-radius: 20px; }
+.account-bar button, .artifact-list button { padding: 6px 12px; font-size: 13px; border-radius: 14px; }
+.data-row, .disclosure summary { min-height: 40px; font-size: 14px; padding: 6px 8px; }
+.chip { font-size: 12px; padding: 5px 10px; }
+.step { min-height: 74px; padding: 9px 10px; border-radius: 18px; grid-template-columns: 26px minmax(0,1fr); gap: 12px; }
+.step-number { width: 26px; height: 26px; font-size: 12px; }
+/* Линия соединяет центры кружков шагов: 10 px отступа + половина 26 px кружка. */
+.step:not(:last-child)::after { left: 23px; top: 41px; bottom: -18px; }
+.step-copy strong { font-size: 14px; }
+.journey { padding: clamp(16px, 2vw, 26px) 12px 20px; }
+.journey button { font-size: 14px; gap: 8px; }
+.journey .icon-tile { width: 44px; height: 44px; }
+.journey strong { max-width: 96px; }
+.prism-grid h2 { font-size: clamp(16px, 1.2vw, 20px); margin-bottom: 14px; }
+.prism-intro .artwork { max-width: 200px; }
+.prism-intro .heading h1 { font-size: clamp(26px, 3vw, 42px); }
+.strategist-answer article p { font-size: 14px; line-height: 1.55; }
+.strategy-evidence { font-size: 12px; }
+.mini { font-size: 13px; }
+
+.harness-empty, .advice-empty { display: block; font-size: 13px; line-height: 1.5; color: #486477; }
+.advice-empty { margin: 0; }
+
+/* План показывает связку «человек → его работа → стратегия»: действие из материалов,
+   что меняется в работе, метрика, и отдельно сворачиваемая опора в стратегии. */
+.plan-card { display: grid; gap: 8px; align-content: start; }
+.plan-work { display: block; margin-top: 5px; font-size: 13px; line-height: 1.45; color: #3d5c51; }
+.plan-metric { display: inline-block; margin-top: 7px; padding: 4px 9px; border-radius: 12px; background: #eef6f1; color: #155e39; font-size: 12px; }
+.plan-evidence summary { display: flex; align-items: center; min-height: 32px; font-size: 12px; color: #4d667b; cursor: pointer; }
+.plan-evidence .strategy-evidence { margin-top: 6px; }
+
+.panel-back { margin-bottom: 10px; cursor: pointer; }
+
+/* Шаг 3: объяснение цели, явный выбор изменения и передача его в план. */
+.reflect-intro { margin-bottom: 14px; }
+.reflect-steps { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; color: #3d5c51; }
+.change-card { cursor: pointer; text-align: left; display: grid; gap: 8px; align-content: start; width: 100%; border: 1px solid #d7e6dd; background: #fff; border-radius: 16px; padding: 14px; font: inherit; }
+.change-card:hover { border-color: #b9d4c6; }
+.change-card.selected { border-color: #0c7f45; background: #f7fcf9; box-shadow: 0 0 0 2px rgba(12,127,69,.14); }
+.change-card h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0; }
+.change-card:focus-visible { outline: 2px solid #0c7f45; outline-offset: 2px; }
+.reflect-next { margin-top: 14px; display: grid; gap: 10px; }
+.reflect-next p { margin: 0; font-size: 14px; line-height: 1.5; color: #3d5c51; }
+.action:disabled { opacity: .5; cursor: not-allowed; }
+
+.plan-metric.muted { background: #f3f6f8; color: #67788a; }
+.plan-basis { display: block; margin-top: 6px; font-size: 12px; color: #4d667b; }

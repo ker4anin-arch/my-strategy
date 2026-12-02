@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
-type Item = { name: string; description: string; icon: string; color: string; time: string };
+type Item = { name: string; description: string; time: string };
 type Point = { x: number; y: number; z: number };
 
 const strategyWords = [
@@ -13,14 +13,14 @@ const strategyWords = [
 ];
 
 const updates: Item[] = [
-  { name: 'Этап 1 · Пойми', description: 'Ключевые смыслы Стратегии 2029', icon: '🎯', color: '#21A038', time: 'старт' },
-  { name: 'Этап 2 · Примерь на себя', description: 'Роль, задачи и контекст команды', icon: '🙋', color: '#1E86FF', time: '5 мин' },
-  { name: 'Этап 3 · Переосмысли', description: 'Возможности и стоперы для твоей роли', icon: '🔄', color: '#FFB800', time: '10 мин' },
-  { name: 'Этап 4 · Действуй', description: 'План на 30, 60 и 90 дней', icon: '⚡', color: '#8B5CF6', time: '15 мин' },
-  { name: 'Этап 5 · Объединяй', description: 'Инициатива и командный режим', icon: '🤝', color: '#FF3D71', time: '20 мин' },
-  { name: 'База знаний обновлена', description: 'Стратегия Сбера 2029 · 26 страниц', icon: '📚', color: '#00C9A7', time: 'сейчас' },
-  { name: 'AI Стратег отвечает', description: 'GigaChat с проверкой цитат по источнику', icon: '✨', color: '#F59E0B', time: 'онлайн' },
-  { name: 'Рабочее пространство', description: 'Аккаунты, черновики и контекст команды', icon: '🗂️', color: '#2563EB', time: 'готово' },
+  { name: 'Этап 1 · Пойми', description: 'Ключевые смыслы Стратегии 2029', time: 'старт' },
+  { name: 'Этап 2 · Примерь на себя', description: 'Роль, задачи и контекст команды', time: '5 мин' },
+  { name: 'Этап 3 · Переосмысли', description: 'Возможности и стоперы для твоей роли', time: '10 мин' },
+  { name: 'Этап 4 · Действуй', description: 'План на 30, 60 и 90 дней', time: '15 мин' },
+  { name: 'Этап 5 · Объединяй', description: 'Инициатива и командный режим', time: '20 мин' },
+  { name: 'База знаний обновлена', description: 'Стратегия Сбера 2029 · 26 страниц', time: 'сейчас' },
+  { name: 'AI Стратег отвечает', description: 'GigaChat с проверкой цитат по источнику', time: 'онлайн' },
+  { name: 'Рабочее пространство', description: 'Аккаунты, черновики и контекст команды', time: 'готово' },
 ];
 
 function fibonacciSphere(count: number): Point[] {
@@ -218,7 +218,6 @@ export function Landing({ onFinish }: { onFinish: () => void }) {
 
 function FeedCard({ item }: { item: Item }) {
   return <figure className="feed-card">
-    <span className="feed-icon" style={{ background: item.color }}>{item.icon}</span>
     <figcaption>
       <strong>{item.name}</strong>
       <small>{item.time}</small>

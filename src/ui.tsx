@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { ArrowRight, Check, Sprout, type LucideIcon } from 'lucide-react';
 
-export function Action({ children, onClick, secondary = false, icon: Icon, type = 'button' }: {
-  children: ReactNode; onClick?: () => void; secondary?: boolean; icon?: LucideIcon; type?: 'button' | 'submit';
+export function Action({ children, onClick, secondary = false, icon: Icon, type = 'button', disabled = false }: {
+  children: ReactNode; onClick?: () => void; secondary?: boolean; icon?: LucideIcon; type?: 'button' | 'submit'; disabled?: boolean;
 }) {
-  return <button type={type} className={secondary ? 'action secondary' : 'action'} onClick={onClick}>
+  return <button type={type} className={secondary ? 'action secondary' : 'action'} onClick={onClick} disabled={disabled}>
     {Icon && <Icon aria-hidden="true" />} {children} <ArrowRight aria-hidden="true" />
   </button>;
 }
