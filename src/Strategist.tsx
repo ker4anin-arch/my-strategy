@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Action } from './ui';
-
-type Section = { title: string; text: string };
+import { evidenceLines, StrategyEvidence, type StrategySection } from './StrategyEvidence';
 
 export function Strategist({ role, prompt, save }: {
   role: string;
   prompt: string;
   save: (lines: string[]) => void;
 }) {
-  const [configured, setConfigured] = useState<boolean>();
+  const [status, setStatus] = useState<{ configured: boolean; knowledgeReady: boolean }>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  const [sections, setSections] = useState<Section[]>([]);
+  const [sections, setSections] = useState<StrategySection[]>([]);
   const request = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -21,7 +20,7 @@ export function Strategist({ role, prompt, save }: {
         if (!response.ok) throw new Error();
         return response.json();
       })
-      .then(result => setConfigured(result.configured === true))
+      .then(result => setStatus(result))
       .catch(() => {
         if (!status.signal.aborted) setError('Сервер AI Стратега недоступен. Попробуй отправить запрос позже.');
       });
@@ -65,10 +64,13 @@ export function Strategist({ role, prompt, save }: {
     }
   }
 
-  if (configured === false) return null;
+  if (status?.configured === false) return null;
+  if (status && !status.knowledgeReady) {
+    return <p className="strategy-status">Запросы недоступны, пока не загружена база Стратегии 2029.</p>;
+  }
 
   return <div className="strategist">
-    {configured && <>
+    {status?.configured && <>
       <p>В GigaChat отправятся запрос, описание роли и содержимое загруженных файлов.</p>
       <div className="actions">
         {pending ? <p role="status">AI Стратег готовит ответ…</p>
@@ -80,8 +82,8 @@ export function Strategist({ role, prompt, save }: {
     {error && <p role="alert">{error}</p>}
     {sections.length > 0 && <div className="strategist-answer" aria-live="polite">
       <h3>Черновик от AI Стратега</h3>
-      {sections.map(section => <article key={section.title}><h4>{section.title}</h4><p>{section.text}</p></article>)}
-      <Action secondary onClick={() => save(sections.map(section => section.title + '\n' + section.text))}>Сохранить черновик</Action>
+      {sections.map(section => <article key={section.title}><h4>{section.title}</h4><p>{section.text}</p><StrategyEvidence citations={section.citations} /></article>)}
+      <Action secondary onClick={() => save(sections.flatMap(section => [section.title + '\n' + section.text, ...evidenceLines(section.citations)]))}>Сохранить черновик</Action>
     </div>}
   </div>;
 }

@@ -1,7 +1,8 @@
 import type { ContextDocument } from './contextFiles';
+import type { StrategyCitation } from './StrategyEvidence';
 
 export const planDays = [30, 60, 90] as const;
-export type PlanStep = { days: typeof planDays[number]; title: string; detail: string; source?: string };
+export type PlanStep = { days: typeof planDays[number]; title: string; detail: string; source?: string; citations?: StrategyCitation[] };
 
 function usableLines(document: ContextDocument) {
   const xlsx = document.name.toLowerCase().endsWith('.xlsx');

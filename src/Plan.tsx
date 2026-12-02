@@ -5,6 +5,7 @@ import type { ContextDocument } from './contextFiles';
 import { draftFromContext, planDays, type PlanStep } from './planFromContext';
 import { Action, Artwork, Heading } from './ui';
 import type { SavedArtifact } from './Workspace';
+import { evidenceLines, StrategyEvidence, type StrategySection } from './StrategyEvidence';
 
 export function Plan({ signedIn, role, save, show, upload, next }: {
   signedIn: boolean;
@@ -39,27 +40,29 @@ export function Plan({ signedIn, role, save, show, upload, next }: {
       if (signedIn) {
         const status = await fetch('/api/strategist', { signal: controller.signal });
         if (!status.ok) throw new Error('Не удалось проверить подключение к AI Стратегу.');
-        if ((await status.json()).configured) {
-          const response = await fetch('/api/strategist', {
-            method: 'POST',
-            signal: controller.signal,
-            headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
-            body: JSON.stringify({
-              stage: 'plan',
-              text: 'Составь план на 30, 60 и 90 дней из загруженных материалов. В каждом разделе обоснуй действие конкретным содержимым файла и укажи имя файла.',
-              context: role,
-            }),
-          });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error || 'Не удалось сформировать план.');
-          setSteps(planDays.map((days, index) => ({
-            days,
-            title: result.sections[index].text.split(/\n/)[0].slice(0, 150),
-            detail: result.sections[index].text,
-          })));
-          setGenerated(true);
-          return;
-        }
+        const availability = await status.json();
+        if (!availability.knowledgeReady) throw new Error('План недоступен, пока не загружена база Стратегии 2029.');
+        if (!availability.configured) throw new Error('Для плана по Стратегии 2029 нужно подключить GigaChat.');
+        const response = await fetch('/api/strategist', {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
+          body: JSON.stringify({
+            stage: 'plan',
+            text: 'Составь план на 30, 60 и 90 дней из загруженных материалов. В каждом разделе обоснуй действие конкретным содержимым файла и укажи имя файла.',
+            context: role,
+          }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Не удалось сформировать план.');
+        setSteps((result.sections as StrategySection[]).map((section, index) => ({
+          days: planDays[index],
+          title: section.text.split(/\n/)[0].slice(0, 150),
+          detail: section.text,
+          citations: section.citations,
+        })));
+        setGenerated(true);
+        return;
       }
       setSteps(draftFromContext(documents));
       setGenerated(false);
@@ -71,7 +74,10 @@ export function Plan({ signedIn, role, save, show, upload, next }: {
     }
   }
 
-  const entries = steps.map(step => step.days + ' дней · ' + step.detail + (step.source ? '\nФайл: ' + step.source : ''));
+  const entries = steps.flatMap(step => [
+    step.days + ' дней · ' + step.detail + (step.source ? '\nФайл: ' + step.source : ''),
+    ...evidenceLines(step.citations ?? []),
+  ]);
   if (generated && documents?.length) entries.push('Файлы для плана: ' + documents.map(document => document.name).join(', '));
   const storageSource = generated ? 'generated' : 'context';
   return <>
@@ -87,7 +93,7 @@ export function Plan({ signedIn, role, save, show, upload, next }: {
       <div className="split">
         <section className="panel plan"><h2>Мой план</h2>
           {steps.length === 0 ? <p>{signedIn ? 'При подключённом GigaChat содержимое файлов отправится в модель для составления плана.' : 'Сформируй черновик по фрагментам файлов.'}</p> : <>
-            <p className="plan-provenance">{generated ? 'Черновик от AI Стратега' : 'Черновик по фрагментам файлов'}</p>
+            <p className="plan-provenance">{generated ? 'Черновик с источниками Стратегии 2029' : 'Черновик по файлам · без сверки со стратегией'}</p>
             <div className="three-columns">{steps.map((step, index) => {
               const Icon = [Zap, Target, Flag][index];
               return <div key={step.days}><h3><Icon />{step.days} дней</h3>
@@ -95,6 +101,7 @@ export function Plan({ signedIn, role, save, show, upload, next }: {
                   <strong>{step.title}</strong>
                   {step.source && <span className="chip">{step.source}</span>}
                 </button>
+                {step.citations && <StrategyEvidence citations={step.citations} />}
               </div>;
             })}</div>
           </>}

@@ -307,3 +307,8 @@ button:disabled { cursor: default; opacity: .65; }
 .plan-provenance { margin-bottom: 12px; }
 .plan-task .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .plan-task strong, .plan + .side-card li, .plan > p { overflow-wrap: anywhere; }
+
+.strategy-status { margin-bottom: 12px; }
+.strategy-evidence { display: grid; gap: 8px; list-style: none; padding: 0; margin: 10px 0; font-size: 13px; overflow-wrap: anywhere; }
+.strategy-evidence a { color: #155e39; font-weight: 650; text-decoration: underline; }
+.strategy-evidence blockquote { margin: 4px 0 0; padding-left: 9px; border-left: 2px solid #97c5b6; color: var(--muted); line-height: 1.4; }

@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "node --use-env-proxy node_modules/vite/bin/vite.js",
     "build": "tsc --noEmit && vite build",
-    "start": "node --use-env-proxy node_modules/vite/bin/vite.js preview"
+    "start": "node --use-env-proxy node_modules/vite/bin/vite.js preview",
+    "strategy:index": "node scripts/index-strategy.mjs",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",

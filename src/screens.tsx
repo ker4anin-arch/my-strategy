@@ -132,7 +132,7 @@ export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, 
           <summary><IconTile icon={icon} />{title}<span aria-hidden="true">›</span></summary><p>{text}</p>
         </details>)}
       </section>
-      <section className="panel"><h2>Рекомендации AI Стратега</h2>
+      <section className="panel"><h2>Примеры рекомендаций</h2>
         {recommendations.map(({ icon, title, priority, text }) => <button className="data-row mini recommendation" key={title} onClick={() => show(title, [text])}>
           <IconTile icon={icon} /><span>{title}</span>{priority ? <small className={'priority ' + (priority === 'Высокий' ? 'high' : '')}>{priority} приоритет</small> : <span aria-hidden="true">›</span>}
         </button>)}

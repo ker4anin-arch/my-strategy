@@ -5,3 +5,5 @@ dist/
 !.env.example
 
 .strategy-data/
+
+/knowledge/strategy-2029.json

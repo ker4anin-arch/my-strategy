@@ -1,12 +1,20 @@
 import { defineConfig, loadEnv, normalizePath } from 'vite';
 import { resolve } from 'node:path';
+import { loadStrategyKnowledge } from './server/strategy-knowledge.mjs';
 import { createStrategist } from './server/strategist.mjs';
 import { createWorkspace } from './server/workspace.mjs';
 
 export default defineConfig(({ mode }) => {
   const local = loadEnv(mode, process.cwd(), ['GIGACHAT_', 'STRATEGY_']);
   const get = name => process.env[name] || local[name];
+  const knowledgePath = normalizePath(resolve(get('STRATEGY_KB_PATH') || 'knowledge/strategy-2029.json'));
+  let knowledge;
+  const getKnowledge = () => (knowledge ??= loadStrategyKnowledge(knowledgePath).catch(error => {
+    if (error.code !== 'ENOENT') console.error('Не удалось загрузить базу Стратегии 2029. Проверь файл индекса.');
+    return null;
+  }));
   const middleware = createStrategist({
+    getKnowledge,
     credentials: get('GIGACHAT_CREDENTIALS'),
     scope: get('GIGACHAT_SCOPE') || 'GIGACHAT_API_PERS',
     model: get('GIGACHAT_MODEL') || 'GigaChat',
@@ -23,7 +31,7 @@ export default defineConfig(({ mode }) => {
   };
   return {
     server: { fs: { deny: [
-      '.env', '.env.*', '*.{crt,pem}', '**/.git/**',
+      '.env', '.env.*', '*.{crt,pem}', '**/.git/**', knowledgePath,
       ...(dbPath ? [normalizePath(resolve(dbPath)), normalizePath(resolve(dbPath)) + '/**'] : []),
     ] } },
     plugins: [{
