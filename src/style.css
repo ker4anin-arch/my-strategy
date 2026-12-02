@@ -274,3 +274,22 @@ dialog li { margin-bottom: 8px; line-height: 1.4; overflow-wrap: anywhere; }
 .strategist-answer p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .strategist-answer .action { justify-self: start; }
 dialog li { white-space: pre-wrap; }
+
+.account-panel { width: min(91vw, 660px); margin: clamp(24px, 6vw, 96px) auto; padding: clamp(20px, 4vw, 42px); overflow-wrap: anywhere; }
+.account-panel h1 { font-size: clamp(29px, 4vw, 46px); margin-bottom: 12px; }
+.account-panel h2 { margin-top: 20px; }
+.account-panel label { display: grid; gap: 7px; font-weight: 600; }
+.account-panel input { min-width: 0; width: 100%; padding: 12px 15px; border: 1px solid #97c5b6; background: #fff; border-radius: 12px; font: inherit; }
+.account-panel form { display: grid; gap: 14px; margin: 20px 0; }
+.account-panel form .action { justify-self: start; }
+.account-panel [role=alert], .account-error[role=alert] { color: #821f28; }
+.account-error { margin: 10px var(--gutter); }
+.account-issued { padding: 16px; }
+.account-issued h2 { margin-top: 0; }
+.account-issued p + input { margin-top: 8px; }
+.account-issued li { white-space: pre-wrap; overflow-wrap: anywhere; }
+.account-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 8px var(--gutter); }
+.account-bar span { overflow-wrap: anywhere; }
+.account-bar button, .artifact-list button { border: 1px solid #b2ccb9; background: #f9fffa; padding: 8px 13px; border-radius: 18px; text-align: left; }
+.artifact-list { display: grid; padding: 0; list-style: none; gap: 8px; }
+button:disabled { cursor: default; opacity: .65; }

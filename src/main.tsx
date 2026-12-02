@@ -4,6 +4,7 @@ import { ArrowRight, Check, Copy, X } from 'lucide-react';
 import { defaultPrompt, example, steps } from './content';
 import { Context, Home, Plan, Prism, Reflect, StepNav, Team, Understand } from './screens';
 import { Strategist, type StrategistStage } from './Strategist';
+import { WorkspaceGate, workspaceRequest, type Account, type SavedArtifact } from './Workspace';
 import './style.css';
 
 type Artifact = { kind: string; lines: string[] };
@@ -56,9 +57,13 @@ function DetailDialog({ detail, close }: { detail: Detail | null; close: () => v
   </dialog>;
 }
 
-function App() {
+function App({ user }: { user: Account | null }) {
   const [route, setRoute] = useState(getRoute);
-  const [progress, setProgress] = useState(readProgress);
+  const [progress, setProgress] = useState(() => user ? { ...initial, role: '' } : readProgress());
+  const [contextReady, setContextReady] = useState(!user);
+  const [error, setError] = useState('');
+  const [savingContext, setSavingContext] = useState(false);
+  const [savingArtifact, setSavingArtifact] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const current = route === 'prism' ? 2 : steps.findIndex(step => step.route === route);
@@ -73,12 +78,12 @@ function App() {
       if (event.key === storageKey) setProgress(readProgress());
     }
     window.addEventListener('hashchange', onRouteChange);
-    window.addEventListener('storage', syncProgress);
+    if (!user) window.addEventListener('storage', syncProgress);
     return () => {
       window.removeEventListener('hashchange', onRouteChange);
       window.removeEventListener('storage', syncProgress);
     };
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (current < 0) return;
@@ -86,13 +91,27 @@ function App() {
   }, [current]);
 
   useEffect(() => {
+    if (!user) return;
+    let active = true;
+    workspaceRequest<{ context: string }>('context')
+      .then(result => {
+        if (!active) return;
+        setProgress(previous => ({ ...previous, role: result.context }));
+        setContextReady(true);
+      })
+      .catch(failure => { if (active) setError(failure.message); });
+    return () => { active = false; };
+  }, [user]);
+
+  useEffect(() => {
+    if (user) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(progress));
       setStorageAvailable(true);
     } catch {
       setStorageAvailable(false);
     }
-  }, [progress]);
+  }, [progress, user]);
 
   function navigate(next: string) {
     if (next !== route) window.location.hash = next;
@@ -102,12 +121,51 @@ function App() {
     setDetail({ title, lines });
   }
 
-  function save(kind: string, lines: string[]) {
+  async function save(kind: string, lines: string[], source: 'example' | 'generated' = 'example') {
+    if (user) {
+      if (savingArtifact) return;
+      setSavingArtifact(true);
+      setError('');
+      try {
+        const { artifact } = await workspaceRequest<{ artifact: SavedArtifact }>('artifacts', 'POST', { kind, lines, source });
+        setDetail({
+          title: kind,
+          lines: artifact.lines,
+          message: source === 'example'
+            ? 'Пример сохранён в «Моих черновиках».'
+            : 'Ответ сохранён в «Моих черновиках».',
+        });
+      } catch (failure) {
+        setError((failure as Error).message);
+      } finally {
+        setSavingArtifact(false);
+      }
+      return;
+    }
     setProgress(previous => {
       const match = previous.artifacts.find(artifact => artifact.kind === kind && JSON.stringify(artifact.lines) === JSON.stringify(lines));
       return match ? previous : { ...previous, artifacts: [...previous.artifacts, { kind, lines }] };
     });
     setDetail({ title: kind, lines, message: storageAvailable ? 'Сохранено в этом браузере. Это демонстрационная версия.' : 'Данные доступны в текущем сеансе. Хранилище браузера недоступно.' });
+  }
+
+  async function saveContext(next?: string) {
+    if (!user) {
+      if (next) navigate(next);
+      return;
+    }
+    if (savingContext || !contextReady) return;
+    setSavingContext(true);
+    setError('');
+    try {
+      await workspaceRequest('context', 'PUT', { context: progress.role });
+      if (next) navigate(next);
+      else setDetail({ title: 'Контекст сохранён', lines: [] });
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setSavingContext(false);
+    }
   }
 
   function share(lines: string[]) {
@@ -120,12 +178,14 @@ function App() {
       <a className="brand" href="#" aria-label="Сбер, Моя стратегия — главная"><span className="sber"><span className="sber-mark"><Check /></span>СБЕР</span><strong>Моя стратегия</strong></a>
       <a className="strategy-link" href={officialStrategy} target="_blank" rel="noreferrer">Стратегия 2029 <ArrowRight /></a>
     </header>
+    {error && <p className="account-error" role="alert">{error}</p>}
+    {savingArtifact && <p className="account-error" role="status">Сохраняем черновик…</p>}
     {!route ? <Home start={() => navigate('understand')} navigate={navigate} /> :
       <main className={'workspace ' + route + '-stage'}>
         <StepNav current={current} complete={progress.visited} navigate={navigate} />
         <div className="stage" key={route}>
           {route === 'understand' && <Understand next={() => navigate('context')} />}
-          {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => navigate('reflect')} />}
+          {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => void saveContext('reflect')} save={user ? () => void saveContext() : undefined} disabled={!contextReady || savingContext} />}
           {route === 'reflect' && <Reflect personalized={communityRole} prism={() => navigate('prism')} next={() => navigate('plan')} />}
           {route === 'prism' && <Prism prompt={progress.prompt} update={prompt => setProgress(previous => ({ ...previous, prompt }))} role={progress.role} show={show} save={save} />}
           {route === 'plan' && <Plan personalized={communityRole} save={save} show={show} />}
@@ -133,11 +193,11 @@ function App() {
             ...previous,
             team: previous.team.includes(title) ? previous.team.filter(item => item !== title) : [...previous.team, title],
           }))} save={save} share={share} />}
-          <Strategist stage={route as StrategistStage} role={progress.role} prompt={progress.prompt} team={progress.team} save={save} />
+          <Strategist stage={route as StrategistStage} role={progress.role} prompt={progress.prompt} team={progress.team} save={(kind, lines) => void save(kind, lines, 'generated')} />
         </div>
       </main>}
     <DetailDialog detail={detail} close={() => setDetail(null)} />
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<WorkspaceGate>{user => <App user={user} />}</WorkspaceGate>);

@@ -38,16 +38,16 @@ export function Understand({ next }: { next: () => void }) {
   </>;
 }
 
-export function Context({ value, update, next }: { value: string; update: (value: string) => void; next: () => void }) {
+export function Context({ value, update, next, save, disabled }: { value: string; update: (value: string) => void; next: () => void; save?: () => void; disabled?: boolean }) {
   return <div className="split context-split">
     <div>
       <Heading accent="Примерь стратегию" end="на себя" description="Опиши свою роль, задачи и контекст работы. Это поможет сформировать персональные рекомендации по реализации Стратегии 2029." />
       <form className="panel context-form" id="context-form" onSubmit={event => { event.preventDefault(); next(); }}>
         <h2><label htmlFor="role-context">Опиши свой контекст</label></h2>
-        <textarea id="role-context" value={value} onChange={event => update(event.target.value)} placeholder={example} maxLength={2000} aria-describedby="context-help" />
+        <textarea id="role-context" disabled={disabled} value={value} onChange={event => update(event.target.value)} placeholder={example} maxLength={2000} aria-describedby="context-help" />
         <p id="context-help">Расскажи, чем ты занимаешься, какие задачи решаешь, с кем взаимодействуешь и какой результат создаёшь.</p>
       </form>
-      <div className="actions"><button type="submit" form="context-form" className="action">Продолжить <ArrowRight aria-hidden="true" /></button></div>
+      <div className="actions"><button type="submit" form="context-form" className="action" disabled={disabled}>Продолжить <ArrowRight aria-hidden="true" /></button>{save && <button className="action secondary" type="button" disabled={disabled} onClick={save}>Сохранить контекст</button>}</div>
     </div>
     <aside className="panel side-card"><Artwork icon={UserRound} /><h2>Зачем это нужно?</h2>
       <ul className="icon-list">

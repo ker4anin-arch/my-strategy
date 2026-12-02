@@ -66,7 +66,7 @@ export function Strategist({ stage, role, prompt, team, save }: {
       const response = await fetch('/api/strategist', {
         method: 'POST',
         signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
         body: JSON.stringify({ stage, text: submittedText.trim(), context }),
       });
       const result = await response.json();
