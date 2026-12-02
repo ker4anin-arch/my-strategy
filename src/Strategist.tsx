@@ -69,7 +69,7 @@ export function Strategist({ role, prompt, save }: {
 
   return <div className="strategist">
     {configured && <>
-      <p>Запрос, описание роли и примеры материалов отправляются в GigaChat.</p>
+      <p>В GigaChat отправятся запрос, описание роли и содержимое загруженных файлов.</p>
       <div className="actions">
         {pending ? <p role="status">AI Стратег готовит ответ…</p>
           : <button className="action" disabled={!prompt.trim()} onClick={() => void submit()}>

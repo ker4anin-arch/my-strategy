@@ -1,6 +1,7 @@
-import { ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, CodeXml, FileText, Flag, Layers, List, Megaphone, Send, Sparkles, Sprout, Target, TrendingUp, Triangle, UserRound, UsersRound, Zap } from 'lucide-react';
-import { changes, example, milestones, opportunities, recommendations, risks, steps, strategy } from './content';
+import { ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, CodeXml, FileText, Layers, List, Megaphone, Send, Sparkles, Sprout, Target, TrendingUp, Triangle, UserRound, UsersRound, Zap } from 'lucide-react';
+import { changes, example, opportunities, recommendations, risks, steps, strategy } from './content';
 import { Strategist } from './Strategist';
+import { ContextUploads } from './ContextUploads';
 import { Action, Artwork, Checks, Heading, IconTile, InfoRows } from './ui';
 
 export function Home({ start, navigate }: { start: () => void; navigate: (route: string) => void }) {
@@ -100,8 +101,8 @@ const analyses = [
   { icon: TrendingUp, title: 'Что можно усилить', text: 'Добавь целевую метрику к циклу мероприятий и свяжи выводы встреч с рабочими задачами.' },
 ];
 
-export function Prism({ prompt, update, role, show, save, saveAnswer }: {
-  prompt: string; update: (value: string) => void; role: string; saveAnswer: (lines: string[]) => void;
+export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, openPlan }: {
+  prompt: string; update: (value: string) => void; role: string; signedIn: boolean; openPlan: () => void; saveAnswer: (lines: string[]) => void;
   show: (title: string, lines: string[]) => void; save: (kind: string, lines: string[]) => void;
 }) {
   return <>
@@ -111,6 +112,7 @@ export function Prism({ prompt, update, role, show, save, saveAnswer }: {
     </div>
     <div className="three-columns prism-grid">
       <section className="panel"><h2>Подключённый контекст</h2>
+        <ContextUploads signedIn={signedIn} onPlan={openPlan} />
         {sources.map(({ icon, title, count, examples }) => <button className="data-row mini" key={title} onClick={() => show(title + ' · пример данных', examples)}>
           <IconTile icon={icon} /><strong>{title}</strong><small>{count}</small><span aria-hidden="true">›</span>
         </button>)}
@@ -140,37 +142,6 @@ export function Prism({ prompt, update, role, show, save, saveAnswer }: {
       <Action icon={CircleCheck} onClick={() => save('Задачи', recommendations.map(item => item.title))}>Создать задачи</Action>
       <Action secondary icon={FileText} onClick={() => save('Заметки', [prompt, ...recommendations.map(item => item.title)].filter(Boolean))}>Сохранить в Заметки</Action>
       <Action secondary icon={Zap} onClick={() => save('Поток', recommendations.map(item => item.title))}>Открыть в Потоке</Action>
-    </div>
-  </>;
-}
-
-export function Plan({ save, show, personalized, next }: {
-  save: (kind: string, lines: string[]) => void;
-  show: (title: string, lines: string[]) => void; personalized: boolean; next: () => void;
-}) {
-  const plan = personalized ? milestones : [
-    { days: 30, items: [['Выбрать рабочую задачу и метрику успеха', 'Заметки'], ['Зафиксировать исходный результат', 'Задачи']] },
-    { days: 60, items: [['Провести пилот на одной задаче', 'Поток'], ['Обсудить результаты со смежной командой', 'Задачи']] },
-    { days: 90, items: [['Собрать план масштабирования', 'Пространства'], ['Поделиться итогами пилота', 'Поток']] },
-  ];
-  const entries = plan.flatMap(({ days, items }) => items.map(([name]) => days + ' дней · ' + name));
-  return <>
-    <Heading badge="Шаг 4 из 5" accent="План действий" end="на 90 дней" description="Сформируй реалистичный план изменений, который поможет продвинуть стратегию в твоей зоне ответственности." />
-    <div className="split">
-      <section className="panel plan"><h2>Мой план</h2>
-        <div className="three-columns">{plan.map(({ days, items }, index) => {
-          const Icon = [Zap, Target, Flag][index];
-          return <div key={days}><h3><Icon />{days} дней</h3>{items.map(([name, destination]) => <button type="button" className="mini plan-task" key={name} onClick={() => show(name, ['Срок: ' + days + ' дней', 'Раздел: ' + destination])}>
-            <strong>{name}</strong><span className="chip"><IconTile icon={destination === 'Поток' ? Sparkles : destination === 'Пространства' ? UsersRound : List} />{destination}</span>
-          </button>)}</div>;
-        })}</div>
-      </section>
-      <aside className="panel side-card"><Artwork /><h2>Ожидаемый эффект</h2><Checks items={personalized ? ['Более прикладные коммуникации', 'Больше AI-native практик', 'Лучшая связка идей и действий', 'Рост вовлечённости команд'] : ['Понятный критерий успеха', 'Проверенный рабочий подход', 'План внедрения с коллегами']} /></aside>
-    </div>
-    <div className="actions">
-      <Action onClick={() => save('Задачи', entries)}>Закрепить в Задачах</Action>
-      <Action secondary icon={Sparkles} onClick={() => save('Поток', entries)}>Сохранить в Поток</Action>
-      <Action secondary onClick={next}>Перейти к шагу 5</Action>
     </div>
   </>;
 }

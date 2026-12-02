@@ -2,8 +2,10 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Action } from './ui';
 
 export type Account = { id: string; email: string; role: 'admin' | 'member' };
+const artifactSources = { example: 'Пример', generated: 'Ответ AI', context: 'По файлам' };
+
 type Member = Pick<Account, 'id' | 'email'>;
-type ArtifactSummary = { id: string; kind: string; source: 'example' | 'generated'; created_at: string };
+type ArtifactSummary = { id: string; kind: string; source: 'example' | 'generated' | 'context'; created_at: string };
 export type SavedArtifact = ArtifactSummary & { lines: string[] };
 
 export async function workspaceRequest<T>(path: string, method = 'GET', body?: object): Promise<T> {
@@ -179,7 +181,7 @@ function ArtifactLibrary() {
     {list?.length === 0 && <p>Сохранённые результаты появятся здесь.</p>}
     {list && list.length > 0 && <ul className="artifact-list">{list.map(item => <li key={item.id}>
       <button type="button" disabled={Boolean(loadingId)} onClick={() => void open(item.id)}>
-        {item.kind} · {item.source === 'example' ? 'Пример' : 'Ответ AI'} · {new Date(item.created_at).toLocaleString('ru-RU')}
+        {item.kind} · {artifactSources[item.source]} · {new Date(item.created_at).toLocaleString('ru-RU')}
       </button>
     </li>)}</ul>}
     {loadingId && <p role="status">Открываем черновик…</p>}

@@ -33,12 +33,35 @@ const schema = `
     account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     kind text NOT NULL,
     lines jsonb NOT NULL,
-    source text NOT NULL CHECK (source IN ('example', 'generated')),
+    source text NOT NULL CHECK (source IN ('example', 'generated', 'context')),
     fingerprint text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (account_id, fingerprint)
   );
+  DO $migration$
+  BEGIN
+    IF EXISTS (
+      SELECT 1 FROM pg_constraint WHERE conrelid = 'artifacts'::regclass
+      AND conname = 'artifacts_source_check' AND pg_get_constraintdef(oid) NOT LIKE '%context%'
+    ) THEN
+      ALTER TABLE artifacts DROP CONSTRAINT artifacts_source_check;
+      ALTER TABLE artifacts ADD CONSTRAINT artifacts_source_check CHECK (source IN ('example', 'generated', 'context'));
+    END IF;
+  END
+  $migration$;
   CREATE INDEX IF NOT EXISTS artifacts_owner_created ON artifacts(account_id, created_at DESC, id DESC);
+  CREATE TABLE IF NOT EXISTS context_documents (
+    id uuid PRIMARY KEY,
+    account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 255),
+    kind text NOT NULL CHECK (kind IN ('text', 'table')),
+    content text NOT NULL CHECK (char_length(content) BETWEEN 1 AND 8000),
+    summary text NOT NULL CHECK (char_length(summary) BETWEEN 1 AND 160),
+    fingerprint text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (account_id, fingerprint)
+  );
+  CREATE INDEX IF NOT EXISTS context_documents_owner_created ON context_documents(account_id, created_at DESC, id DESC);
 `;
 
 async function passwordHash(password, salt = randomBytes(16).toString('hex')) {
@@ -167,6 +190,10 @@ export function createWorkspace({ location, adminEmail, adminPassword }) {
         if (req.headers['x-strategy-client'] !== 'workspace' || req.headers['sec-fetch-site'] === 'cross-site') {
           throw bad(403, 'Запрос с другого сайта отклонён.');
         }
+        req.loadStrategyDocuments = async () => (await db.query(
+          'SELECT name, kind, content FROM context_documents WHERE account_id = $1 ORDER BY created_at DESC, id DESC',
+          [session.id],
+        )).rows;
         return next();
       }
 
@@ -211,6 +238,49 @@ export function createWorkspace({ location, adminEmail, adminPassword }) {
         }
       }
 
+      if (path === '/api/workspace/context-documents') {
+        if (req.method === 'GET') {
+          const result = await db.query(
+            'SELECT id, name, kind, content, summary FROM context_documents WHERE account_id = $1 ORDER BY created_at DESC, id DESC',
+            [session.id],
+          );
+          return send(200, { documents: result.rows });
+        }
+        if (req.method === 'POST') {
+          const { name, kind, content, summary } = await json(req);
+          if (typeof name !== 'string' || name.length > 255 || !name.trim() || /[\x00-\x1F]/.test(name) ||
+              !['text', 'table'].includes(kind) || typeof content !== 'string' || !content.trim() ||
+              content.length > 8000 || content.includes('\0') || typeof summary !== 'string' ||
+              !summary.trim() || summary.length > 160 || summary.includes('\0')) {
+            throw bad(400, 'Не удалось сохранить файл. Проверь имя и объём извлечённых данных.');
+          }
+          const fingerprint = sha256(JSON.stringify([name, content]));
+          const document = await db.transaction(async tx => {
+            await tx.query('SELECT id FROM accounts WHERE id = $1 FOR UPDATE', [session.id]);
+            const existing = (await tx.query(
+              'SELECT id, name, kind, content, summary FROM context_documents WHERE account_id = $1 AND fingerprint = $2',
+              [session.id, fingerprint],
+            )).rows[0];
+            if (existing) return existing;
+            const size = (await tx.query('SELECT count(*)::int AS count FROM context_documents WHERE account_id = $1', [session.id])).rows[0].count;
+            if (size >= 6) throw bad(409, 'Можно хранить до 6 файлов. Удали один, чтобы добавить новый.');
+            return (await tx.query(
+              'INSERT INTO context_documents (id, account_id, name, kind, content, summary, fingerprint) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, name, kind, content, summary',
+              [randomUUID(), session.id, name, kind, content, summary, fingerprint],
+            )).rows[0];
+          });
+          return send(200, { document });
+        }
+      }
+
+      const documentId = path.match(/^\/api\/workspace\/context-documents\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i)?.[1];
+      if (documentId && req.method === 'DELETE') {
+        await json(req);
+        const result = await db.query('DELETE FROM context_documents WHERE id = $1 AND account_id = $2 RETURNING id', [documentId, session.id]);
+        if (!result.rows.length) throw bad(404, 'Файл не найден.');
+        return send(200, {});
+      }
+
       if (path === '/api/workspace/artifacts') {
         if (req.method === 'GET') {
           const result = await db.query('SELECT id, kind, source, created_at FROM artifacts WHERE account_id = $1 ORDER BY created_at DESC, id DESC LIMIT 100', [session.id]);
@@ -218,7 +288,7 @@ export function createWorkspace({ location, adminEmail, adminPassword }) {
         }
         if (req.method === 'POST') {
           const { kind, lines, source } = await json(req);
-          if (!artifactKinds.has(kind) || !['example', 'generated'].includes(source) || !Array.isArray(lines) || lines.length < 1 || lines.length > 24 ||
+          if (!artifactKinds.has(kind) || !['example', 'generated', 'context'].includes(source) || !Array.isArray(lines) || lines.length < 1 || lines.length > 24 ||
               lines.some(line => typeof line !== 'string' || !line.trim() || line.length > 5500)) {
             throw bad(400, 'Проверь тип черновика и его содержимое.');
           }
