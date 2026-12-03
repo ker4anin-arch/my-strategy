@@ -73,7 +73,7 @@ const invalid = (status, message) => Object.assign(new Error(message), { status 
 const noKnowledge = () => invalid(503, 'Официальная база Стратегии 2029 ещё не загружена.');
 const insufficientEvidence = () => invalid(422, 'В базе стратегии недостаточно подтверждений для этого запроса. Уточни задачу, цель или связь с конкретным направлением.');
 const unverifiedEvidence = () => invalid(502, 'Ответ не прошёл проверку цитат по базе стратегии. Повтори запрос или уточни задачу.');
-const providerError = () => invalid(502, 'GigaChat не ответил или вернул ответ в неожиданном формате. Повтори запрос.');
+const providerError = () => invalid(502, 'Модель не ответила или вернула ответ в неожиданном формате. Повтори запрос.');
 
 async function readInput(req) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '')) {
@@ -379,7 +379,11 @@ function salvageText(content) {
   return match[1].replace(/\\n/gu, '\n').replace(/\\"/gu, '"').replace(/\\\\/gu, '\\');
 }
 
-export function createStrategist({ credentials, scope, model, getKnowledge = async () => null, fetcher = fetch }) {
+export function createStrategist({ credentials, scope, model, provider = 'gigachat', apiKey, baseUrl, getKnowledge = async () => null, fetcher = fetch }) {
+  // Провайдер можно переключить без правки кода: gigachat (по умолчанию) или любой
+  // OpenAI-совместимый шлюз (например Qwen через MuLeRouter).
+  const openai = provider !== 'gigachat';
+  const configured = openai ? Boolean(apiKey && baseUrl) : Boolean(credentials);
   let token;
   let tokenRequest;
   let inFlight = 0;
@@ -423,6 +427,21 @@ export function createStrategist({ credentials, scope, model, getKnowledge = asy
     });
 
     const send = async (messages) => {
+      if (openai) {
+        const response = await fetcher(baseUrl.replace(/\/+$/u, '') + '/chat/completions', {
+          method: 'POST',
+          redirect: 'error',
+          signal: AbortSignal.timeout(60_000),
+          headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, temperature: 0.2, max_tokens: 1600, enable_thinking: false, messages }),
+        });
+        if (!response.ok) {
+          const detail = await response.text().catch(() => '');
+          console.error('[strategist] provider_status', response.status, detail.slice(0, 300));
+          throw providerError();
+        }
+        return readCompletion(await response.json());
+      }
       const authorization = await accessToken();
       const request = authorization => fetcher(chatUrl, {
         method: 'POST',
@@ -543,10 +562,10 @@ export function createStrategist({ credentials, scope, model, getKnowledge = asy
     };
     if (req.method === 'GET') {
       const knowledge = await getKnowledge();
-      return respond(200, { configured: Boolean(credentials), knowledgeReady: Boolean(knowledge) });
+      return respond(200, { configured, knowledgeReady: Boolean(knowledge) });
     }
     if (req.method !== 'POST') return respond(405, { error: 'Метод не поддерживается.' });
-    if (!credentials) return respond(503, { error: 'Для AI Стратега нужно настроить ключ GigaChat.' });
+    if (!configured) return respond(503, { error: openai ? 'Для AI Стратега нужно настроить ключ провайдера.' : 'Для AI Стратега нужно настроить ключ GigaChat.' });
     if (inFlight >= 4) return respond(429, { error: 'AI Стратег обрабатывает другие запросы. Попробуй чуть позже.' });
     inFlight++;
     try {
