@@ -502,3 +502,71 @@ button:disabled { cursor: default; opacity: .65; }
 .plan-work, .plan-basis { overflow-wrap: anywhere; }
 .plan-evidence { margin-top: auto; }
 .plan-evidence summary { margin-top: 10px; }
+
+/* Плотность v3: меньше воздуха, меньше элементов, ровные блоки.
+   Кнопки держим не ниже 40 px, чтобы не терять доступность нажатия. */
+:root { --gutter: clamp(14px, 2vw, 30px); --gap: 8px; --radius: 16px; }
+h1 { font-size: clamp(28px, 3vw, 44px); }
+h2 { font-size: clamp(18px, 1.4vw, 24px); }
+.workspace { gap: clamp(12px, 1.4vw, 22px); padding: clamp(8px, 1.2vw, 20px) var(--gutter) 20px; }
+.home { padding: 0 clamp(16px, 4vw, 56px) 28px; }
+.hero { min-height: clamp(240px, 18vw, 320px); }
+.hero h1 { font-size: clamp(38px, 3.6vw, 60px); }
+.hero p { font-size: clamp(16px, 1.2vw, 20px); margin: 14px 0 22px; }
+.hero .action { min-width: 180px; min-height: 44px; }
+.hero .artwork { width: 30%; max-width: 400px; }
+.heading { margin-bottom: 14px; }
+.heading p { font-size: clamp(14px, 1.05vw, 17px); margin-top: 6px; }
+.panel { padding: clamp(10px, 1vw, 16px); }
+.actions { gap: 8px; margin-top: clamp(10px, 1vw, 16px); }
+.step-nav { padding: 10px 6px; gap: 4px; }
+.step { min-height: 58px; padding: 6px 8px; gap: 10px; }
+.step-copy { gap: 2px; padding-top: 2px; padding-right: 2px; }
+.step-copy strong { font-size: 13px; }
+.step-copy small { font-size: 11px; }
+.prism-grid > section { padding: clamp(10px, 1vw, 16px); }
+.prism-grid h2 { margin-bottom: 10px; }
+.prism-intro { margin-bottom: 10px; }
+.prism-intro .artwork { max-width: 150px; margin-top: -10px; }
+.three-columns { gap: 8px; }
+.strategy-grid, .split { gap: 8px; }
+.data-row, .disclosure summary { min-height: 34px; font-size: 13px; padding: 4px 6px; }
+.chip { font-size: 11px; padding: 4px 8px; }
+.change-card { padding: 10px; gap: 6px; }
+.plan-card { gap: 6px; }
+.plan-task { padding: 8px; }
+.recommendation small { font-size: 10px; padding: 3px; }
+
+/* Плотность v3.1: ещё меньше воздуха и крупных элементов. */
+h1 { font-size: clamp(24px, 2.4vw, 36px); }
+h2 { font-size: clamp(16px, 1.2vw, 21px); }
+.hero { min-height: clamp(200px, 15vw, 270px); }
+.hero h1 { font-size: clamp(32px, 3vw, 48px); }
+.hero p { font-size: clamp(14px, 1.05vw, 17px); margin: 10px 0 16px; }
+.hero-text { padding: 8px 4px; }
+.hero .artwork { width: 26%; max-width: 340px; }
+.heading { margin-bottom: 10px; }
+.heading p { font-size: 13px; margin-top: 5px; max-width: 62ch; }
+.panel { padding: 10px 12px; }
+.prism-grid > section { padding: 10px 12px; }
+.prism-grid h2 { font-size: 15px; margin-bottom: 8px; }
+.data-row, .disclosure summary { min-height: 30px; font-size: 12px; padding: 3px 5px; }
+.actions { margin-top: 10px; gap: 7px; }
+.actions .action { min-height: 40px; font-size: 13px; padding: 8px 16px; }
+.step { min-height: 50px; padding: 5px 7px; }
+.step-copy strong { font-size: 12px; }
+.step-copy small { font-size: 10px; }
+.step-number { width: 22px; height: 22px; font-size: 11px; }
+.step { grid-template-columns: 22px minmax(0,1fr); gap: 8px; }
+.step:not(:last-child)::after { left: 20px; top: 34px; bottom: -14px; }
+.change-card { padding: 8px; }
+.plan-task { padding: 7px 8px; }
+
+/* Плотность v3.2: заголовок призмы и блок «Мой контекст» без лишних отступов. */
+.prism-intro .heading h1 { font-size: clamp(24px, 2.2vw, 32px); }
+.prism-intro .heading p { font-size: 13px; margin-top: 4px; max-width: 64ch; }
+.panel > h2 { margin-bottom: 8px; }
+.harness { margin-top: 6px; }
+.harness h3 { font-size: 12px; margin: 0 0 4px; letter-spacing: .04em; text-transform: uppercase; color: #4d667b; }
+.harness .chip { margin-right: 4px; }
+.prism-intro { margin-bottom: 8px; }
