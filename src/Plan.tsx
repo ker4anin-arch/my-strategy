@@ -14,10 +14,11 @@ function planFields(text: string) {
   };
   return { action: grab('Действие'), work: grab('Моя работа'), metric: grab('Метрика'), basis: grab('Опора') };
 }
-export function Plan({ signedIn, role, focus, save, show, upload, next }: {
+export function Plan({ signedIn, role, focus, save, show, upload, next, discuss }: {
   signedIn: boolean;
   role: string;
   focus: string;
+  discuss: (text: string) => void;
   save: (kind: string, lines: string[], source?: SavedArtifact['source']) => void;
   show: (title: string, lines: string[]) => void;
   upload: () => void;
@@ -129,13 +130,17 @@ export function Plan({ signedIn, role, focus, save, show, upload, next }: {
           </div>
         </section>
         <aside className="panel side-card"><Artwork /><h2>Материалы плана</h2>
-          <ul>{documents.map(document => <li key={document.id}>{document.name}</li>)}</ul>
+          <ul>
+            {documents.map(document => <li key={document.id}>{document.name}</li>)}
+            {role.trim() && <li>Роль с шага 2: {role.trim().slice(0, 90)}{role.trim().length > 90 ? '…' : ''}</li>}
+            {focus && <li>Изменение с шага 3: {focus.slice(0, 90)}{focus.length > 90 ? '…' : ''}</li>}
+          </ul>
           <button type="button" className="chip" onClick={upload}>Управлять файлами</button>
         </aside>
       </div>
       {steps.length > 0 && <div className="actions">
-        <Action onClick={() => save('Задачи', entries, storageSource)}>Закрепить в Задачах</Action>
-        <Action secondary icon={Sparkles} onClick={() => save('Поток', entries, storageSource)}>Сохранить в Поток</Action>
+        <Action onClick={() => save('Задачи', entries, storageSource)}>Зафиксировать в задачах</Action>
+        <Action secondary icon={Sparkles} onClick={() => discuss(entries.join('\n'))}>Обсудить с AI-стратегом</Action>
         <Action secondary onClick={next}>Перейти к шагу 5</Action>
       </div>}
     </>}

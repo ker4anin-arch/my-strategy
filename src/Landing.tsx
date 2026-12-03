@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 
-type Item = { name: string; description: string; time: string };
+type Item = { name: string; description: string };
 type Point = { x: number; y: number; z: number };
 
 const strategyWords = [
@@ -13,14 +13,12 @@ const strategyWords = [
 ];
 
 const updates: Item[] = [
-  { name: 'Этап 1 · Пойми', description: 'Ключевые смыслы Стратегии 2029', time: 'старт' },
-  { name: 'Этап 2 · Примерь на себя', description: 'Роль, задачи и контекст команды', time: '5 мин' },
-  { name: 'Этап 3 · Переосмысли', description: 'Возможности и стоперы для твоей роли', time: '10 мин' },
-  { name: 'Этап 4 · Действуй', description: 'План на 30, 60 и 90 дней', time: '15 мин' },
-  { name: 'Этап 5 · Объединяй', description: 'Инициатива и командный режим', time: '20 мин' },
-  { name: 'База знаний обновлена', description: 'Стратегия Сбера 2029 · 26 страниц', time: 'сейчас' },
-  { name: 'AI Стратег отвечает', description: 'GigaChat с проверкой цитат по источнику', time: 'онлайн' },
-  { name: 'Рабочее пространство', description: 'Аккаунты, черновики и контекст команды', time: 'готово' },
+  { name: 'Этап 1 · Пойми', description: 'Ключевые смыслы Стратегии 2029' },
+  { name: 'Этап 2 · Примерь на себя', description: 'Роль, задачи и контекст команды' },
+  { name: 'Этап 3 · Переосмысли', description: 'Где твой вклад будет заметен и что изменить' },
+  { name: 'Этап 4 · Действуй', description: 'План на 30, 60 и 90 дней' },
+  { name: 'Этап 5 · Объединяй', description: 'Инициатива и командный режим' },
+  { name: 'Рабочее пространство', description: 'Задачи, заметки, автопротоколы и пространства команды' },
 ];
 
 function fibonacciSphere(count: number): Point[] {
@@ -178,7 +176,7 @@ export function Landing({ onFinish }: { onFinish: () => void }) {
     <div className="landing-driver" ref={driver}>
     <div className="landing-stage" ref={stage}>
       <header className="landing-bar">
-        <span className="brand"><span className="sber"><span className="sber-mark"><Sparkles size={12} /></span>СБЕР</span><strong>Моя стратегия</strong></span>
+        <span className="brand"><span className="sber"><span className="sber-mark"><Check size={14} /></span>СБЕР</span><strong>Моя стратегия</strong></span>
         <button className="landing-skip" onClick={enter}>Пропустить <ArrowRight size={16} /></button>
       </header>
 
@@ -192,9 +190,9 @@ export function Landing({ onFinish }: { onFinish: () => void }) {
 
       <div className={'landing-caption' + (captionOn ? ' visible' : '')}>
         <p className="landing-kicker">Стратегия 2029</p>
-        <h2>Стратегия — это ты</h2>
-        <p className="landing-lead">Пойми смыслы, примерь на себя, найди свой вклад и собери план на 90 дней.</p>
-        <button className="action landing-cta" onClick={enter}>Начать путь <ArrowRight size={18} /></button>
+        <h2>Стратегия начинается с тебя</h2>
+        <p className="landing-lead">Пойми, как именно ты можешь помочь реализовать стратегию 2029 — и что можно изменить уже сейчас.</p>
+        <button className="action landing-cta" onClick={enter}>Первый шаг <ArrowRight size={18} /></button>
       </div>
 
       <div className="landing-hint" ref={hint} aria-hidden="true"><span />Листай</div>
@@ -204,8 +202,8 @@ export function Landing({ onFinish }: { onFinish: () => void }) {
     <section className="landing-feed" aria-label="Этапы и обновления">
       <div className="landing-feed-copy">
         <p className="landing-kicker">Путь и обновления</p>
-        <h2>Пять этапов, которые собирают твой вклад</h2>
-        <p>Каждый этап — небольшой шаг: понять, примерить, переосмыслить, действовать, объединить. База знаний и AI Стратег подключаются по ходу.</p>
+        <h2>Пять шагов: от понимания стратегии к изменениям в работе</h2>
+        <p>Понять смыслы, определить свою роль, выбрать изменение, собрать план и подключить команду. Вклад измеряется не в рублях, а в конкретных измеримых изменениях в твоей работе.</p>
       </div>
       <div className="landing-feed-list">
         <div className="feed-track">
@@ -220,7 +218,6 @@ function FeedCard({ item }: { item: Item }) {
   return <figure className="feed-card">
     <figcaption>
       <strong>{item.name}</strong>
-      <small>{item.time}</small>
       <p>{item.description}</p>
     </figcaption>
   </figure>;

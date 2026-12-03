@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, Check, Copy, X } from 'lucide-react';
 import { defaultPrompt, example, steps } from './content';
-import { Context, Home, Prism, Reflect, StepNav, Team, Understand } from './screens';
+import { Context, Final, Home, Prism, Reflect, StepNav, Team, Understand } from './screens';
 import { WorkspaceGate, workspaceRequest, type Account, type SavedArtifact } from './Workspace';
 import { Plan } from './Plan';
 import { Landing } from './Landing';
@@ -27,7 +27,7 @@ function readProgress(): Progress {
 
 function getRoute() {
   const hash = window.location.hash.slice(1);
-  return hash === 'prism' || hash === 'start' || steps.some(step => step.route === hash) ? hash : '';
+  return hash === 'prism' || hash === 'start' || hash === 'final' || steps.some(step => step.route === hash) ? hash : '';
 }
 
 const landingKey = 'my-strategy.landing.v1';
@@ -175,7 +175,7 @@ function App({ user }: { user: Account | null }) {
     try {
       await workspaceRequest('context', 'PUT', { context: progress.role });
       if (next) navigate(next);
-      else setDetail({ title: 'Контекст сохранён', lines: [] });
+      else setDetail({ title: 'Контекст сохранён', lines: ['Ты можешь дополнить или скорректировать его в любой момент на этом шаге.'] });
     } catch (failure) {
       setError((failure as Error).message);
     } finally {
@@ -184,7 +184,19 @@ function App({ user }: { user: Account | null }) {
   }
 
   function share(lines: string[]) {
-    setDetail({ title: 'Отправить коллегам', lines, message: 'Скопируй описание инициативы и отправь его в удобном канале.', copy: true });
+    setDetail({
+      title: 'Отправить коллегам',
+      message: 'Скопируй текст и отправь коллегам в удобном канале.',
+      lines: [
+        'Привет! Появилась идея, как совместить решение нашей задачи и внести вклад в реализацию стратегии Сбера.',
+        '',
+        'Вот описание:',
+        ...lines,
+        '',
+        'Присоединяйся к нашему Пространству — там я поделюсь всей информацией.',
+      ],
+      copy: true,
+    });
   }
 
   return <>
@@ -204,11 +216,12 @@ function App({ user }: { user: Account | null }) {
           {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => void saveContext('reflect')} save={user ? () => void saveContext() : undefined} disabled={!contextReady || savingContext} />}
           {route === 'reflect' && <Reflect personalized={communityRole} prism={() => navigate('prism')} next={focus => { setProgress(previous => ({ ...previous, focus })); navigate('plan'); }} />}
           {route === 'prism' && <Prism signedIn={Boolean(user)} openPlan={() => navigate('plan')} prompt={progress.prompt} update={prompt => setProgress(previous => ({ ...previous, prompt }))} role={progress.role} show={show} save={save} saveAnswer={lines => void save('Заметки', lines, 'generated')} />}
-          {route === 'plan' && <Plan signedIn={Boolean(user)} role={progress.role} focus={progress.focus} save={save} show={show} upload={() => navigate('prism')} next={() => navigate('team')} />}
-          {route === 'team' && <Team selected={progress.team} toggle={title => setProgress(previous => ({
+          {route === 'plan' && <Plan signedIn={Boolean(user)} role={progress.role} focus={progress.focus} discuss={text => { setProgress(previous => ({ ...previous, prompt: text.slice(0, 2000) })); navigate('prism'); }} save={save} show={show} upload={() => navigate('prism')} next={() => navigate('team')} />}
+          {route === 'final' && <Final role={progress.role} focus={progress.focus} planReady={progress.visited.includes(3)}
+            prism={() => navigate('prism')} plan={() => navigate('plan')} context={() => navigate('context')} />}          {route === 'team' && <Team selected={progress.team} toggle={title => setProgress(previous => ({
             ...previous,
             team: previous.team.includes(title) ? previous.team.filter(item => item !== title) : [...previous.team, title],
-          }))} save={save} share={share} />}
+          }))} save={save} share={share} finish={() => navigate('final')} />}
         </div>
       </main>}
     <DetailDialog detail={detail} close={() => setDetail(null)} />

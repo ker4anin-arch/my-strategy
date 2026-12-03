@@ -10,8 +10,8 @@ export function Home({ start, navigate }: { start: () => void; navigate: (route:
     <section className="hero">
       <div className="hero-text">
         <h1 tabIndex={-1} className="gradient-text">Моя стратегия</h1>
-        <p>Помогает понять Стратегию Сбера 2029, найти свой вклад и превратить её в конкретные действия.</p>
-        <Action onClick={start}>Начать путь</Action>
+        <p>Помогает понять Стратегию Сбера 2029, определить свою роль и превратить её в конкретные действия.</p>
+        <Action onClick={start}>Первый шаг</Action>
       </div>
       <Artwork />
     </section>
@@ -49,6 +49,15 @@ export function Context({ value, update, next, save, disabled }: { value: string
         <h2><label htmlFor="role-context">Опиши свой контекст</label></h2>
         <textarea id="role-context" disabled={disabled} value={value} onChange={event => update(event.target.value)} placeholder={example} maxLength={2000} aria-describedby="context-help" />
         <p id="context-help">Расскажи, чем ты занимаешься, какие задачи решаешь, с кем взаимодействуешь и какой результат создаёшь.</p>
+        <details className="mini context-hint">
+          <summary>Подсказка: на какие вопросы ответить</summary>
+          <ul>
+            <li>Какая у тебя роль и за что ты отвечаешь?</li>
+            <li>Какие задачи решаешь в обычную неделю?</li>
+            <li>С кем и с какими командами взаимодействуешь?</li>
+            <li>Какой результат создаёшь и как его измеряют?</li>
+          </ul>
+        </details>
       </form>
       <div className="actions"><button type="submit" form="context-form" className="action" disabled={disabled}>Продолжить <ArrowRight aria-hidden="true" /></button>{save && <button className="action secondary" type="button" disabled={disabled} onClick={save}>Сохранить контекст</button>}</div>
     </div>
@@ -75,43 +84,48 @@ export function Reflect({ prism, next, personalized }: { prism: () => void; next
     { ...changes[1], items: ['Собирать обратную связь.', 'Обсуждать приоритеты со смежными командами.'] },
     { ...changes[2], items: ['Сократить ручное дублирование.', 'Убрать отчёты без понятной цели.'] },
   ];
-  const [picked, setPicked] = useState<number | null>(null);
-  const choice = picked === null ? null : actions[picked];
-  const focus = choice ? choice.title + ': ' + choice.items.join(' ') : '';
+  const [picked, setPicked] = useState<number[]>([]);
+  const chosen = actions.filter((_, index) => picked.includes(index));
+  const focus = chosen.map(item => item.title + ': ' + item.items.join(' ')).join('; ');
+  const toggle = (index: number) => setPicked(previous => previous.includes(index)
+    ? previous.filter(item => item !== index)
+    : [...previous, index]);
 
   return <>
-    <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Выбери одно изменение в работе — из него соберётся план на 90 дней со связкой со стратегией." />
+    <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Отметь, с чего начнёшь — из выбранных направлений соберём план на 90 дней." />
     <section className="panel reflect-intro">
       <h2>Зачем это шаг</h2>
       <ol className="reflect-steps">
-        <li>Видишь, где твоя роль может усилить вклад в стратегию.</li>
-        <li>Выбираешь одно изменение: начать, продолжить или сократить.</li>
-        <li>Дальше из этого изменения собирается план на 30, 60 и 90 дней по твоим материалам.</li>
+        <li>Видишь, где твой вклад будет заметен в работе команды и в стратегии.</li>
+        <li>Отмечаешь, с чего хочешь начать: начать, продолжить или сократить.</li>
+        <li>Дальше из отмеченного собирается план на 30, 60 и 90 дней по твоим материалам.</li>
       </ol>
+      <p className="reflect-source">Направления ниже — опорные для роли. Персональные формулировки под твой контекст даёт AI Стратег в призме.</p>
     </section>
     <div className="strategy-grid">
-      <InfoRows heading="Где усилить вклад" items={options} />
+      <InfoRows heading="Где вклад будет заметен" items={options} />
       <InfoRows heading="Стоперы и риски" items={personalized ? risks : [
         { ...risks[0], title: 'Нет критерия успеха', text: 'Без исходной метрики сложно сравнить результаты до и после изменений.' },
         risks[1],
         { ...risks[2], title: 'Разные приоритеты команд' },
       ]} />
     </div>
-    <section className="panel changes"><h2>Выбери одно изменение для плана</h2>
-      <div className="three-columns" role="radiogroup" aria-label="Изменение для плана">
-        {actions.map(({ icon: Icon, title, items }, index) => <button type="button" role="radio" aria-checked={picked === index}
-          key={title} className={'mini change-card' + (picked === index ? ' selected' : '')} onClick={() => setPicked(index)}>
+    <section className="panel changes"><h2>Выбери, с чего начнёшь</h2>
+      <p className="reflect-hint">Можно отметить несколько направлений — план соберём из всех.</p>
+      <div className="three-columns" role="group" aria-label="Направления для плана">
+        {actions.map(({ icon: Icon, title, items }, index) => <button type="button" role="checkbox" aria-checked={picked.includes(index)}
+          key={title} className={'mini change-card' + (picked.includes(index) ? ' selected' : '')} onClick={() => toggle(index)}>
           <h3><Icon />{title}</h3>
           <Checks items={items} />
         </button>)}
       </div>
     </section>
     <div className="reflect-next">
-      <p>{choice
-        ? 'В план попадёт «' + choice.title + '». Дальше соберём шаги на 30, 60 и 90 дней из твоих материалов.'
-        : 'Выбери карточку выше: без выбора план получится общим и без твоей работы.'}</p>
+      <p>{chosen.length
+        ? 'В план попадёт: ' + chosen.map(item => '«' + item.title + '»').join(', ') + '. Дальше соберём шаги на 30, 60 и 90 дней.'
+        : 'Отметь хотя бы одно направление — иначе план получится общим, без твоей работы.'}</p>
       <div className="actions">
-        <Action onClick={() => next(focus)} disabled={!choice}>Взять в план</Action>
+        <Action onClick={() => next(focus)} disabled={!chosen.length}>Взять в план</Action>
         <Action secondary icon={Sparkles} onClick={prism}>Нужны варианты и риски — в призму</Action>
       </div>
     </div>
@@ -275,9 +289,9 @@ const teamRoles = [
   { icon: Megaphone, title: 'Внутренние коммуникации' }, { icon: UserRound, title: 'HRBP' }, { icon: Layers, title: 'Продукт' },
 ];
 
-export function Team({ selected, toggle, save, share }: {
+export function Team({ selected, toggle, save, share, finish }: {
   selected: string[]; toggle: (title: string) => void; save: (kind: string, lines: string[]) => void;
-  share: (lines: string[]) => void;
+  share: (lines: string[]) => void; finish: () => void;
 }) {
   const initiative = [
     'Цель: увеличить использование AI-практик в продуктовых командах',
@@ -303,7 +317,7 @@ export function Team({ selected, toggle, save, share }: {
     </div>
     <div className="actions">
       <Action onClick={() => save('Пространства', initiative)}>Создать пространство</Action>
-      <Action secondary icon={Send} onClick={() => share(initiative)}>Отправить коллегам</Action>
+      <Action secondary icon={Send} onClick={() => share(initiative)}>Отправить коллегам</Action><Action onClick={finish}>Завершить путь</Action>
     </div>
   </>;
 }
@@ -317,4 +331,27 @@ export function StepNav({ current, complete, navigate }: {
       {current !== index && complete.includes(index) && <span className="step-done" aria-label="Просмотрено"><Check /></span>}
     </button>)}
   </nav>;
+}
+export function Final({ role, focus, planReady, prism, plan, context }: {
+  role: string; focus: string; planReady: boolean;
+  prism: () => void; plan: () => void; context: () => void;
+}) {
+  return <>
+    <Heading badge="Путь пройден" accent="Стратегия начинается" end="с тебя" description="Ты прошёл пять шагов: понял смыслы, определил роль, выбрал изменение, собрал план и подключил команду." />
+    <section className="panel final-panel">
+      <h2>Смотри как классно</h2>
+      <p>Вот ты, вот твоя роль. В цикле Стратегии 2029 ты уже сейчас можешь вносить вклад — и делать это регулярно.</p>
+      <div className="three-columns final-grid">
+        <div><h4>Твоя роль</h4><p>{role.trim() || 'Роль не заполнена — вернись на шаг 2.'}</p></div>
+        <div><h4>С чего начинаешь</h4><p>{focus || 'Направление не выбрано — вернись на шаг 3.'}</p></div>
+        <div><h4>План</h4><p>{planReady ? 'План на 30, 60 и 90 дней собран.' : 'План ещё не сформирован.'}</p></div>
+      </div>
+      <p className="final-lead">Хочешь больше, глубже, дальше — используй поток и AI Стратега в ежедневных задачах. Вместе мы сделаем Сбер лучше.</p>
+    </section>
+    <div className="actions">
+      <Action icon={Sparkles} onClick={prism}>Работать в призме</Action>
+      <Action secondary onClick={plan}>Вернуться к плану</Action>
+      <Action secondary onClick={context}>Моя роль в стратегии</Action>
+    </div>
+  </>;
 }

@@ -466,3 +466,16 @@ button:disabled { cursor: default; opacity: .65; }
 
 .plan-metric.muted { background: #f3f6f8; color: #67788a; }
 .plan-basis { display: block; margin-top: 6px; font-size: 12px; color: #4d667b; }
+
+/* Пояснения на шаге 3, подсказка на шаге 2 и финальный экран после пяти шагов. */
+.reflect-source { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #4d667b; }
+.reflect-hint { margin: 0 0 10px; font-size: 13px; color: #4d667b; }
+.context-hint { margin-top: 10px; }
+.context-hint summary { cursor: pointer; font-size: 13px; color: #155e39; }
+.context-hint ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #3d5c51; display: grid; gap: 4px; }
+.final-panel { margin-bottom: 16px; }
+.final-panel h2 { margin-bottom: 8px; }
+.final-grid { margin: 14px 0; }
+.final-grid h4 { margin: 0 0 4px; font-size: 12px; color: #4d667b; text-transform: uppercase; letter-spacing: .08em; }
+.final-grid p { margin: 0; font-size: 14px; line-height: 1.5; color: #0b3b2e; }
+.final-lead { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 600; color: #0b3b2e; }
