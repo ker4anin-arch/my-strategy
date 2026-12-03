@@ -14,7 +14,7 @@ function planFields(text: string) {
   };
   return { action: grab('Действие'), work: grab('Моя работа'), metric: grab('Метрика'), basis: grab('Опора') };
 }
-export function Plan({ signedIn, role, focus, save, show, upload, next, discuss }: {
+export function Plan({ signedIn, role, focus, save, show, upload, next, discuss, steps, setSteps, generated, setGenerated }: {
   signedIn: boolean;
   role: string;
   focus: string;
@@ -23,10 +23,12 @@ export function Plan({ signedIn, role, focus, save, show, upload, next, discuss 
   show: (title: string, lines: string[]) => void;
   upload: () => void;
   next: () => void;
+  steps: PlanStep[];
+  setSteps: (steps: PlanStep[]) => void;
+  generated: boolean;
+  setGenerated: (value: boolean) => void;
 }) {
   const [documents, setDocuments] = useState<ContextDocument[]>();
-  const [steps, setSteps] = useState<PlanStep[]>([]);
-  const [generated, setGenerated] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const request = useRef<AbortController | null>(null);
