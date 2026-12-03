@@ -215,7 +215,7 @@ function App({ user }: { user: Account | null }) {
     {!route ? <Home start={() => navigate('understand')} navigate={navigate} /> :
       <main className={'workspace ' + route + '-stage'}>
         <StepNav current={current} complete={progress.visited} navigate={navigate} />
-        <div className="stage" key={route}>
+        <div className="stage" key={route}><div className="stage-body">
           {route === 'understand' && <Understand next={() => navigate('context')} />}
           {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => void saveContext('reflect')} save={user ? () => void saveContext() : undefined} disabled={!contextReady || savingContext} />}
           {route === 'reflect' && <Reflect personalized={communityRole} prism={() => navigate('prism')} next={focus => { setProgress(previous => ({ ...previous, focus })); navigate('plan'); }} />}
@@ -226,6 +226,7 @@ function App({ user }: { user: Account | null }) {
             ...previous,
             team: previous.team.includes(title) ? previous.team.filter(item => item !== title) : [...previous.team, title],
           }))} save={save} share={share} finish={() => navigate('final')} />}
+        </div>
         </div>
       </main>}
     <DetailDialog detail={detail} close={() => setDetail(null)} />
