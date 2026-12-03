@@ -182,9 +182,9 @@ const analyses = [
   { icon: TrendingUp, title: 'Что можно усилить', text: 'Добавь целевую метрику к циклу мероприятий и свяжи выводы встреч с рабочими задачами.' },
 ];
 
-export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, openPlan }: {
+export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, openPlan, editContext }: {
   prompt: string; update: (value: string) => void; role: string; signedIn: boolean; openPlan: () => void; saveAnswer: (lines: string[]) => void;
-  show: (title: string, lines: string[]) => void; save: (kind: string, lines: string[]) => void;
+  show: (title: string, lines: string[]) => void; save: (kind: string, lines: string[]) => void; editContext: () => void;
 }) {
   const [saved, setSaved] = useState<SavedArtifact[] | null>(null);
   const [files, setFiles] = useState<ContextFile[]>([]);
@@ -236,6 +236,11 @@ export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, 
     </div>
     <div className="three-columns prism-grid">
       <section className="panel"><h2>Подключённый контекст</h2>
+        <div className="harness"><h3>Мой контекст</h3><div>
+          {role.trim()
+            ? <><button className="chip" onClick={() => show('Роль', [role])}><UserRound />Роль</button><button className="chip" onClick={editContext}>Изменить</button></>
+            : <span className="harness-empty">Роль не заполнена — <button type="button" className="link-button" onClick={editContext}>укажи её на шаге 2</button>.</span>}
+        </div></div>
         <ContextUploads signedIn={signedIn} onPlan={openPlan} />
         {sources.map(({ icon, title, noun }) => {
           const items = (saved ?? []).filter(item => item.kind === title);
@@ -251,11 +256,7 @@ export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, 
             <IconTile icon={icon} /><strong>{title}</strong><small>{label}</small><span aria-hidden="true">›</span>
           </button>;
         })}
-        <div className="harness"><h3>Мой контекст</h3><div>
-          {role.trim()
-            ? <button className="chip" onClick={() => show('Роль', [role])}><UserRound />Роль</button>
-            : <span className="harness-empty">Роль не заполнена — укажи её на шаге «Примерь на себя».</span>}
-        </div></div>
+
       </section>
       <section className="panel"><h2><label htmlFor="strategist-prompt">Запрос в AI Стратег</label></h2>
         <div className="prompt-box">
