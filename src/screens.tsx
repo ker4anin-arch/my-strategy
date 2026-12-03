@@ -94,16 +94,7 @@ export function Reflect({ prism, next, personalized }: { prism: () => void; next
     : [...previous, index]);
 
   return <>
-    <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Отметь, с чего начнёшь — из выбранных направлений соберём план на 90 дней." />
-    <section className="panel reflect-intro">
-      <h2>Зачем это шаг</h2>
-      <ol className="reflect-steps">
-        <li>Видишь, где твой вклад будет заметен в работе команды и в стратегии.</li>
-        <li>Отмечаешь, с чего хочешь начать: начать, продолжить или сократить.</li>
-        <li>Дальше из отмеченного собирается план на 30, 60 и 90 дней по твоим материалам.</li>
-      </ol>
-      <p className="reflect-source">Направления ниже — опорные для роли. Персональные формулировки под твой контекст даёт AI Стратег в призме.</p>
-    </section>
+    <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Видишь, где твой вклад будет заметен, и отмечаешь, с чего начнёшь. Из выбранных направлений соберём план на 30, 60 и 90 дней." />
     <div className="strategy-grid">
       <InfoRows heading="Где вклад будет заметен" items={options} />
       <InfoRows heading="Стоперы и риски" items={personalized ? risks : [

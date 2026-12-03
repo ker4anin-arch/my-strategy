@@ -578,10 +578,65 @@ p { font-size: var(--fs-body); }
 .implications { display: flex; flex-direction: column; }
 .implications .checks { align-content: start; }
 
-/* Каркас шага: контент центрируется по высоте окна, поэтому пустоты
-   распределяются сверху и снизу, а не копятся одной дырой под блоками. */
-.workspace .stage { display: flex; flex-direction: column; min-height: calc(100vh - 150px); }
-.workspace .stage-body { flex: 1; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; }
+/* Каркас шага: контент идёт от шапки вниз, без вертикального центрирования —
+   так не появляется пустая полоса сверху, а скролл остаётся только там,
+   где контент реально выше окна. */
+.workspace .stage { display: flex; flex-direction: column; min-height: calc(100vh - 173px); }
+.workspace .stage-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 
 /* Заголовки шагов подчиняются общему масштабу: у шага 2 было отдельное правило до 63 px. */
 .understand-stage h1, .context-stage h1, .reflect-stage h1, .prism-stage h1, .plan-stage h1, .team-stage h1, .final-stage h1 { font-size: clamp(22px, 2vw, 27px); line-height: 1.16; letter-spacing: -.02em; }
+
+/* Вертикальный ритм под высоту окна: всё влезает без скролла. */
+.panel { padding: 14px 16px; }
+.strategy-card { min-height: 104px; }
+.info-rows { padding: 14px 16px; }
+.info-rows article { padding: 8px 0; }
+.prism-grid > section { padding: 14px 16px; }
+.implications, .changes { padding: 14px 16px; }
+.hero { min-height: 0; }
+
+/* Первый шаг: короткий контент растягивается на свободную высоту (без вертикального центрирования). */
+.understand-stage .stage-body > .split { flex: 1; }
+.understand-stage .strategy-grid { grid-auto-rows: 1fr; }
+.implications { align-content: start; }
+
+/* Шаг 3 и призма: подрезаем вертикаль, чтобы не появлялся скролл. */
+.prompt-box textarea { height: 120px; }
+.data-row, .disclosure summary { min-height: 36px; }
+.prism-grid > section { padding: 12px 14px; }
+.actions { margin-top: 12px; }
+.workspace { padding-bottom: 12px; }
+
+/* Точная подгонка высоты: шаг 3 и призма влезают в окно без скролла. */
+.prompt-box textarea { height: 96px; }
+.data-row, .disclosure summary { min-height: 34px; }
+.prism-grid > section { padding: 10px 12px; }
+.reflect-stage .heading { margin-bottom: 12px; }
+.workspace { padding-bottom: 8px; }
+
+/* Призма: строки и заголовки ещё на шаг плотнее, чтобы всё влезало. */
+.data-row, .disclosure summary { min-height: 30px; }
+.prism-grid h2 { margin-bottom: 8px; }
+.prism-intro { margin-bottom: 8px; }
+.prism-stage .prompt-box textarea { height: 80px; }
+.prism-stage .data-row, .prism-stage .disclosure summary { min-height: 28px; }
+.prism-stage .prism-grid > section { padding: 8px 12px; }
+.prism-intro .artwork { max-width: 120px; margin-top: 0; }
+
+/* Призма — рабочая панель: декоративный артворк убираем, он даёт 37 px переполнения. */
+.prism-intro { grid-template-columns: minmax(0,1fr); margin-bottom: 4px; }
+.prism-intro .artwork { display: none; }
+.prism-intro .heading { margin-bottom: 0; }
+.workspace .stage-body { gap: 8px; }
+.prism-stage .prompt-box textarea { height: 72px; }
+.prism-stage .prism-grid > section { padding: 6px 12px; }
+.prism-stage .prism-grid h2 { margin-bottom: 6px; }
+.prism-stage .prompt-box textarea { height: 64px; }
+.prism-stage .prism-grid > section { padding: 5px 12px; }
+.workspace { padding-bottom: 0; }
+
+/* Шаг 1: карточки занимают высоту, но контент прижат к верху, а не висит по центру. */
+.understand-stage .strategy-card { align-items: flex-start; padding-top: 20px; }
+.understand-stage .strategy-card > div { align-self: flex-start; }
+.understand-stage .strategy-card .icon-tile { margin-top: 1px; }
