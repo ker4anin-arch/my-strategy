@@ -31,12 +31,14 @@ export function Home({ start, navigate }: { start: () => void; navigate: (route:
 export function Understand({ next }: { next: () => void }) {
   return <>
     <Heading accent="Пойми ключевые" end="смыслы" description="Разберись, что меняется в Стратегии 2029 и почему это важно для Сбера." />
-    <div className="strategy-grid">{strategy.map(({ icon, title, text }) => <article className="panel strategy-card" key={title}>
-      <IconTile icon={icon} /><div><h2>{title}</h2><p>{text}</p></div>
-    </article>)}</div>
-    <section className="panel implications"><h2>Что это значит для моей роли</h2>
-      <Checks items={['Смотреть на задачи через ценность для человека', 'Искать, где AI может усиливать работу', 'Думать не только о своей функции, но и о связях с другими командами']} />
-    </section>
+    <div className="split">
+      <div className="strategy-grid">{strategy.map(({ icon, title, text }) => <article className="panel strategy-card" key={title}>
+        <IconTile icon={icon} /><div><h2>{title}</h2><p>{text}</p></div>
+      </article>)}</div>
+      <aside className="panel implications"><h2>Что это значит для моей роли</h2>
+        <Checks items={['Смотреть на задачи через ценность для человека', 'Искать, где AI может усиливать работу', 'Думать не только о своей функции, но и о связях с другими командами']} />
+      </aside>
+    </div>
     <div className="actions centered"><Action onClick={next}>Продолжить</Action></div>
   </>;
 }
