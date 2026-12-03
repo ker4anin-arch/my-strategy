@@ -570,3 +570,25 @@ h2 { font-size: clamp(16px, 1.2vw, 21px); }
 .harness h3 { font-size: 12px; margin: 0 0 4px; letter-spacing: .04em; text-transform: uppercase; color: #4d667b; }
 .harness .chip { margin-right: 4px; }
 .prism-intro { margin-bottom: 8px; }
+
+/* Плотность v3.3: карточки смыслов, «что это значит для роли» и иконочные строки. */
+.strategy-card { min-height: 0; padding: 10px 12px; gap: 12px; }
+.strategy-card .icon-tile { width: 38px; height: 38px; border-radius: 12px; }
+.strategy-card > div { padding-left: 10px; }
+.strategy-card h2 { font-size: 14px; }
+.strategy-card p { margin-top: 4px; font-size: 12px; line-height: 1.4; }
+.implications, .changes { margin-top: 8px; padding: 10px 12px; }
+.implications > h2, .changes > h2 { margin: 0 0 8px 2px; font-size: 14px; }
+.implications .checks { gap: 8px; }
+.implications .checks li { padding: 8px 10px; border-radius: 14px; font-size: 12px; gap: 8px; }
+.implications .checks li > span { width: 22px; height: 22px; }
+.icon-tile { width: 38px; height: 38px; border-radius: 11px; }
+.checks, .icon-list { gap: 6px; }
+.checks li > span { width: 24px; height: 24px; }
+.checks li { gap: 8px; font-size: 13px; }
+.info-rows { padding: 10px 12px; }
+.info-rows article { gap: 12px; padding: 6px 0; }
+.info-rows h3 { font-size: 13px; }
+.info-rows p { font-size: 12px; line-height: 1.4; }
+.assistant .icon-tile { width: 40px; height: 42px; }
+.side-card .checks li { font-size: 13px; }
