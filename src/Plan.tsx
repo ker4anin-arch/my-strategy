@@ -44,8 +44,12 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
     return () => { active = false; request.current?.abort(); };
   }, [signedIn]);
 
+  const materials = documents?.length ?? 0;
+  const hasContext = Boolean(role.trim() || focus.trim());
+  const canGenerate = Boolean(documents) && (materials > 0 || hasContext);
+
   async function generate() {
-    if (!documents?.length || request.current) return;
+    if (!canGenerate || !documents || request.current) return;
     const controller = new AbortController();
     request.current = controller;
     setError('');
@@ -63,7 +67,9 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
           headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
           body: JSON.stringify({
             stage: 'plan',
-            text: 'Составь план на 30, 60 и 90 дней из загруженных материалов.' + (focus ? ' Выбранное изменение: ' + focus : '') + ' В каждом разделе обоснуй действие конкретным содержимым файла и укажи имя файла.',
+            text: (materials
+              ? 'Составь план на 30, 60 и 90 дней из загруженных материалов.' + (focus ? ' Выбранное изменение: ' + focus : '') + ' В каждом разделе обоснуй действие конкретным содержимым файла и укажи имя файла.'
+              : 'Составь план на 30, 60 и 90 дней по описанию роли и выбранному изменению.' + (focus ? ' Выбранное изменение: ' + focus : '') + ' Файлов нет — не выдумывай имена, опирайся на роль и стратегию.'),
             context: role,
           }),
         });
@@ -112,7 +118,7 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
     </div>}
 
     {!documents ? <section className="panel"><p role="status">Загружаем контекст…</p></section>
-      : documents.length === 0 ? <section className="panel plan-nocontext">
+      : documents.length === 0 && !hasContext ? <section className="panel plan-nocontext">
         <h2>Нужен контекст</h2>
         <p>Добавь файл с задачами, целями или заметками — план соберём из него, а не из общих слов.</p>
         <div className="actions"><Action icon={Upload} onClick={upload}>Загрузить контекст</Action></div>
@@ -153,7 +159,7 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
     <div className="actions">
       {pending
         ? <p className="plan-pending" role="status">Составляем план по материалам… около 40 секунд</p>
-        : steps.length === 0 && documents && documents.length > 0 && <Action onClick={() => void generate()}>Сформировать план</Action>}
+        : steps.length === 0 && canGenerate && <Action onClick={() => void generate()}>Сформировать план</Action>}
       {steps.length > 0 && <Action secondary icon={Sparkles} onClick={() => discuss(entries.join('\n'))}>Обсудить с AI</Action>}
       <Action secondary onClick={next}>Перейти к шагу 5</Action>
       {steps.length > 0 && <Action onClick={() => save('Задачи', entries, source)}>Зафиксировать всё</Action>}
