@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, Check, Copy, X } from 'lucide-react';
 import { defaultPrompt, example, steps } from './content';
-import { Context, Final, Home, Prism, Reflect, StepNav, Team, Understand } from './screens';
+import { Context, Final, Home, Prism, Reflect, Team, Understand } from './screens';
+import { Stepper } from './Shell';
 import { WorkspaceGate, workspaceRequest, type Account, type SavedArtifact } from './Workspace';
 import { Plan } from './Plan';
 import type { PlanStep } from './planFromContext';
@@ -214,7 +215,7 @@ function App({ user }: { user: Account | null }) {
     {savingArtifact && <p className="account-error" role="status">Сохраняем черновик…</p>}
     {!route ? <Home start={() => navigate('understand')} navigate={navigate} /> :
       <main className={'workspace ' + route + '-stage'}>
-        <StepNav current={current} complete={progress.visited} navigate={navigate} />
+        <Stepper current={route} complete={progress.visited} navigate={navigate} />
         <div className="stage" key={route}><div className="stage-body">
           {route === 'understand' && <Understand next={() => navigate('context')} />}
           {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => void saveContext('reflect')} save={user ? () => void saveContext() : undefined} disabled={!contextReady || savingContext} />}

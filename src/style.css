@@ -640,3 +640,115 @@ p { font-size: var(--fs-body); }
 .understand-stage .strategy-card { align-items: flex-start; padding-top: 20px; }
 .understand-stage .strategy-card > div { align-self: flex-start; }
 .understand-stage .strategy-card .icon-tile { margin-top: 1px; }
+
+/* ================= Новый каркас: верхний степпер + канвас =================
+   Левый вертикальный список шагов убран: он оставлял пустую колонку и
+   раздувал страницу. Прогресс теперь горизонтальный, узлы соединены лучом
+   с бегущим светом (брендовый зелёный → голубой). */
+.workspace { display: block; max-width: 1440px; margin: 0 auto; padding: 6px var(--gutter) 20px; }
+.stage { max-width: 1200px; margin: 0 auto; width: 100%; }
+.stepper { position: relative; max-width: 1200px; margin: 2px auto 16px; }
+.stepper ol { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.stepper li { position: relative; display: flex; justify-content: center; }
+.stepper button { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 4px 10px 2px; border-radius: 12px; cursor: pointer; }
+.stepper button:hover .stepper-label { color: var(--ink); }
+.stepper-node { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #4e6072; background: #fff; border: 1.5px solid var(--line); box-shadow: 0 2px 6px rgba(16, 19, 20, .06); }
+.stepper-label { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.2; }
+.stepper-hint { font-size: 9.5px; color: #7b8b97; text-transform: uppercase; letter-spacing: .08em; }
+.stepper li.is-active .stepper-node { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 4px 14px rgba(33, 160, 56, .35); }
+.stepper li.is-active .stepper-label { color: var(--ink); }
+.stepper li.is-done .stepper-node, .stepper li.is-passed .stepper-node { background: #EAF6EE; border-color: #bfe3c9; color: var(--green-dk); }
+.stepper-beam { position: absolute; top: 19px; left: calc(-50% + 16px); width: calc(100% - 32px); height: 2px; border-radius: 2px; background: rgba(33, 160, 56, .22); overflow: hidden; }
+.stepper-beam i { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, #A3CD39, #21A038, #0FA8E0, transparent); animation: stepper-flow 3.4s linear infinite; }
+.stepper li.is-done .stepper-beam, .stepper li.is-passed .stepper-beam { background: linear-gradient(90deg, #A3CD39, #21A038, #0FA8E0); }
+@keyframes stepper-flow { from { transform: translateX(-100%); } to { transform: translateX(240%); } }
+@media (prefers-reduced-motion: reduce) { .stepper-beam i { animation: none; opacity: .55; } }
+
+/* ================= Новая сетка шагов =================
+   Карточки — компактные плитки, действия — нижняя панель с подсказкой
+   следующего шага, а не кнопка, висящая в пустоте. */
+.workspace .stage { min-height: 0; }
+.workspace .stage-body { flex: none; gap: 12px; }
+.understand-stage .stage-body > .split { flex: none; }
+.understand-stage .strategy-grid { grid-auto-rows: auto; }
+.understand-stage .strategy-card { flex-direction: column; align-items: flex-start; gap: 8px; min-height: 0; padding: 14px 16px; }
+.understand-stage .strategy-card > div { border-left: 0; padding-left: 0; }
+.understand-stage .strategy-card .icon-tile { margin: 0; }
+.understand-stage .strategy-card h2 { font-size: 14px; }
+.understand-stage .strategy-card p { font-size: 12.5px; }
+.understand-stage .implications .checks { grid-template-columns: minmax(0, 1fr); }
+
+.stage .actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(245, 244, 240, 0) 0%, #F5F4F0 38%);
+}
+.stage .actions::before {
+  content: '';
+  flex: 1;
+  font-size: 12px;
+  color: var(--muted);
+}
+.understand-stage .stage .actions::before { content: 'Дальше: Примерь стратегию на себя'; }
+.context-stage .stage .actions::before { content: 'Дальше: Переосмысли свою деятельность'; }
+.reflect-stage .stage .actions::before { content: 'Дальше: шаг 4 — план на 90 дней'; }
+.prism-stage .stage .actions::before { content: 'Призма: запрос и анализ'; }
+.plan-stage .stage .actions::before { content: 'Дальше: шаг 5 — объединяй и реализуй'; }
+.team-stage .stage .actions::before { content: 'Дальше: финал — итог твоего пути'; }
+
+/* ================= App-shell: фиксированный каркас, скролл в контенте =================
+   Шапка и степпер неподвижны, панель действий закреплена снизу, прокручивается
+   только рабочая область. Так страница никогда не «уезжает» целиком. */
+html, body, #root { height: 100%; }
+body { overflow: hidden; }
+.workspace {
+  height: calc(100vh - 104px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.stepper { flex: 0 0 auto; }
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(33, 160, 56, .35) transparent;
+}
+.stage::-webkit-scrollbar { width: 8px; }
+.stage::-webkit-scrollbar-thumb { background: rgba(33, 160, 56, .3); border-radius: 8px; }
+.stage-body { padding-bottom: 4px; }
+
+/* Контент не прячется под закреплённой панелью действий. */
+.stage-body { padding-bottom: 78px; }
+.prism-stage .stage .actions::before { content: ''; }
+.prism-stage .stage .actions { justify-content: flex-end; }
+
+/* Панель действий — только нижняя строка шага, не внутри панелей. */
+.panel .actions { position: static; background: none; border-top: 0; margin-top: 12px; padding: 0; }
+.panel .actions::before { content: none; }
+.stage-body { min-height: 100%; }
+.stage-body > .actions, .stage-body > .reflect-next { margin-top: auto; }
+
+/* Панель действий: закреплена только прямая нижняя строка шага, без подсказок внутри панелей. */
+.stage .actions, .panel .actions, .split .actions { position: static; background: none; border-top: 0; padding: 0; margin-top: 12px; }
+.stage .actions::before, .panel .actions::before, .split .actions::before { content: none; }
+.stage-body > .actions { position: sticky; bottom: 0; z-index: 6; display: flex; justify-content: flex-end; gap: 10px; margin-top: auto; padding: 10px 0 12px; border-top: 1px solid var(--line); background: linear-gradient(180deg, rgba(245, 244, 240, 0) 0%, #F5F4F0 38%); }
+
+/* Подсказки в панелях действий отключены: они дублировали кнопки и ломали панели. */
+.understand-stage .stage .actions::before, .context-stage .stage .actions::before, .reflect-stage .stage .actions::before, .prism-stage .stage .actions::before, .plan-stage .stage .actions::before, .team-stage .stage .actions::before { content: none; }
+
+/* Пустой план — центрированное состояние внутри панели, а не дыра до низа. */
+.plan.is-empty { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; }
+.plan.is-empty > * { flex: 0 0 auto; max-width: 46ch; }
+.plan.is-empty .actions { margin-top: 4px; }

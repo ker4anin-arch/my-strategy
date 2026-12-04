@@ -102,7 +102,7 @@ export function Plan({ signedIn, role, focus, save, show, upload, next, discuss,
       <div className="actions"><Action icon={Upload} onClick={upload}>Загрузить контекст</Action></div>
     </section> : <>
       <div className="split">
-        <section className="panel plan"><h2>Мой план</h2>
+        <section className={'panel plan' + (steps.length === 0 ? ' is-empty' : '')}><h2>Мой план</h2>
           {steps.length === 0 ? <p>{signedIn ? 'При подключённом GigaChat содержимое файлов отправится в модель для составления плана.' : 'Сформируй черновик по фрагментам файлов.'}</p> : <>
             <p className="plan-provenance">{generated ? 'Черновик с источниками Стратегии 2029' : 'Черновик по файлам · без сверки со стратегией'}{focus ? ' · Изменение: ' + focus.slice(0, 120) : ''}</p>
             <div className="three-columns">{steps.map((step, index) => {
