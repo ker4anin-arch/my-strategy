@@ -79,14 +79,115 @@ const generalOpportunities = [
   { icon: Layers, title: 'Найди смежную команду', text: 'Проверь, есть ли похожая задача у коллег, и договорись об общем результате.' },
 ];
 
-export function Reflect({ prism, next, personalized }: { prism: () => void; next: (focus: string) => void; personalized: boolean }) {
-  const options = personalized ? opportunities : generalOpportunities;
-  const actions = personalized ? changes : [
-    { ...changes[0], items: ['Определить критерий успеха.', 'Проверить AI на одной повторяющейся задаче.'] },
-    { ...changes[1], items: ['Собирать обратную связь.', 'Обсуждать приоритеты со смежными командами.'] },
-    { ...changes[2], items: ['Сократить ручное дублирование.', 'Убрать отчёты без понятной цели.'] },
-  ];
+export type ReflectEntry = { title: string; text: string };
+export type ReflectData = { opportunities: ReflectEntry[]; risks: ReflectEntry[]; directions: { title: string; items: string[] }[] };
+
+const entryIcons = [TrendingUp, Sparkles, Layers];
+const riskIcons = [Triangle, CircleAlert, Sprout];
+const directionIcons = [Zap, TrendingUp, Layers];
+
+function parseEntries(text: string): ReflectEntry[] {
+  const lines = text.split(/\n+/)
+    .map(line => line.replace(/^[\s•\-–—*\d.)]+/, '').trim())
+    .filter(line => line.length > 12);
+  const entries: ReflectEntry[] = [];
+  for (const line of lines) {
+    const split = /^([^:—–]{3,80})[:—–]\s*(.+)$/.exec(line);
+    if (split) {
+      entries.push({ title: split[1].trim(), text: split[2].trim() });
+    } else {
+      const sentence = line.split(/(?<=[.!?])\s+/)[0] ?? line;
+      entries.push({ title: sentence.slice(0, 80), text: line.length > sentence.length ? line.slice(sentence.length).trim() : '' });
+    }
+    if (entries.length === 3) break;
+  }
+  return entries;
+}
+
+function parseDirections(text: string): { title: string; items: string[] }[] {
+  const found: { title: string; items: string[] }[] = [];
+  for (const label of ['Начать', 'Продолжить', 'Сократить']) {
+    const match = new RegExp(label + '\\s*:\\s*(.+)', 'i').exec(text);
+    if (!match) continue;
+    const parts = match[1].split(/[;•]/).map(part => part.trim()).filter(Boolean).slice(0, 2);
+    if (parts.length) found.push({ title: label, items: parts });
+  }
+  return found;
+}
+
+function parseReflect(sections: { text: string }[]): ReflectData {
+  return {
+    opportunities: parseEntries(sections[0]?.text ?? ''),
+    risks: parseEntries(sections[1]?.text ?? ''),
+    directions: parseDirections(sections[2]?.text ?? ''),
+  };
+}
+
+export function Reflect({ prism, next, role, signedIn, data, setData }: {
+  prism: () => void;
+  next: (focus: string) => void;
+  role: string;
+  signedIn: boolean;
+  data: ReflectData | null;
+  setData: (value: ReflectData | null) => void;
+}) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [picked, setPicked] = useState<number[]>([]);
+
+  useEffect(() => {
+    if (!signedIn || !role.trim() || data) return;
+    let active = true;
+    setPending(true);
+    setError('');
+    fetch('/api/strategist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
+      body: JSON.stringify({
+        stage: 'reflect',
+        text: 'По описанию роли из контекста: где её вклад станет заметнее, какие есть стоперы и три направления — начать, продолжить, сократить.',
+        context: role,
+      }),
+    })
+      .then(async response => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Не удалось собрать рекомендации.');
+        return result.sections as { text: string }[];
+      })
+      .then(sections => {
+        if (!active) return;
+        const parsed = parseReflect(sections);
+        if (parsed.opportunities.length && parsed.directions.length) setData(parsed);
+        else throw new Error('Ответ модели неполный — показываем пример ниже.');
+      })
+      .catch(failure => {
+        if (active) setError(failure instanceof Error ? failure.message : 'Не удалось собрать рекомендации.');
+      })
+      .finally(() => { if (active) setPending(false); });
+    return () => { active = false; };
+  }, [signedIn, role, data, attempt, setData]);
+
+  const fallback = {
+    opportunities: opportunities.map(item => ({ title: item.title, text: item.text })),
+    risks: risks.map(item => ({ title: item.title, text: item.text })),
+    directions: changes.map(item => ({ title: item.title, items: item.items })),
+  };
+  const content = data ?? fallback;
+  const loading = pending && !data;
+
+  const options = (loading
+    ? [{ title: 'Собираю по твоему контексту…', text: 'Около 40 секунд: модель читает роль с шага 2 и базу Стратегии.' }]
+    : content.opportunities).map((entry, index) => ({ ...entry, icon: entryIcons[index % entryIcons.length] }));
+  const blockers = (loading
+    ? [{ title: 'Проверяю риски для твоей роли…', text: '' }]
+    : content.risks).map((entry, index) => ({ ...entry, icon: riskIcons[index % riskIcons.length] }));
+  const actions = content.directions.map((direction, index) => ({
+    icon: directionIcons[index % directionIcons.length],
+    title: direction.title,
+    items: direction.items.map(item => item.charAt(0).toUpperCase() + item.slice(1)),
+  }));
+
   const chosen = actions.filter((_, index) => picked.includes(index));
   const focus = chosen.map(item => item.title + ': ' + item.items.join(' ')).join('; ');
   const toggle = (index: number) => setPicked(previous => previous.includes(index)
@@ -94,17 +195,20 @@ export function Reflect({ prism, next, personalized }: { prism: () => void; next
     : [...previous, index]);
 
   return <>
-    <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Видишь, где твой вклад будет заметен, и отмечаешь, с чего начнёшь. Из выбранных направлений соберём план на 30, 60 и 90 дней." />
+    <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Всё на этом шаге собрано по твоему описанию роли со шага 2 и по фрагментам Стратегии 2029." />
+    {error && <p className="reflect-status" role="status">
+      {error} <button type="button" className="link-button" onClick={() => { setData(null); setAttempt(value => value + 1); }}>Собрать заново</button>
+    </p>}
+    {data && !error && <p className="reflect-status is-ok">
+      Собрано по твоему контексту с шага 2.{' '}
+      <button type="button" className="link-button" onClick={() => { setData(null); setAttempt(value => value + 1); }}>Собрать заново</button>
+    </p>}
     <div className="strategy-grid">
       <InfoRows heading="Где вклад будет заметен" items={options} />
-      <InfoRows heading="Стоперы и риски" items={personalized ? risks : [
-        { ...risks[0], title: 'Нет критерия успеха', text: 'Без исходной метрики сложно сравнить результаты до и после изменений.' },
-        risks[1],
-        { ...risks[2], title: 'Разные приоритеты команд' },
-      ]} />
+      <InfoRows heading="Стоперы и риски" items={blockers} />
     </div>
     <section className="panel changes"><h2>Выбери, с чего начнёшь</h2>
-      <p className="reflect-hint">Можно отметить несколько направлений — план соберём из всех.</p>
+      <p className="reflect-hint">Направления собраны из твоей роли. Можно отметить несколько — план соберём из всех.</p>
       <div className="three-columns" role="group" aria-label="Направления для плана">
         {actions.map(({ icon: Icon, title, items }, index) => <button type="button" role="checkbox" aria-checked={picked.includes(index)}
           key={title} className={'mini change-card' + (picked.includes(index) ? ' selected' : '')} onClick={() => toggle(index)}>

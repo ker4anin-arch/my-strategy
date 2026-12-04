@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, Check, Copy, X } from 'lucide-react';
 import { defaultPrompt, example, steps } from './content';
-import { Context, Final, Home, Prism, Reflect, Team, Understand } from './screens';
+import { Context, Final, Home, Prism, Reflect, Team, Understand, type ReflectData } from './screens';
 import { Stepper } from './Shell';
 import { WorkspaceGate, workspaceRequest, type Account, type SavedArtifact } from './Workspace';
 import { Plan } from './Plan';
@@ -86,6 +86,7 @@ function App({ user }: { user: Account | null }) {
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [plan, setPlan] = useState<PlanStep[]>(emptyPlan);
   const [planGenerated, setPlanGenerated] = useState(false);
+  const [reflect, setReflect] = useState<ReflectData | null>(null);
   const current = route === 'prism' ? 2 : steps.findIndex(step => step.route === route);
   const communityRole = /комьюнити|devrel|сообществ|коммуникац/i.test(progress.role);
 
@@ -244,7 +245,7 @@ function App({ user }: { user: Account | null }) {
         <div className="stage" key={route}><div className="stage-body">
           {route === 'understand' && <Understand next={() => navigate('context')} />}
           {route === 'context' && <Context value={progress.role} update={role => setProgress(previous => ({ ...previous, role }))} next={() => void saveContext('reflect')} save={user ? () => void saveContext() : undefined} disabled={!contextReady || savingContext} />}
-          {route === 'reflect' && <Reflect personalized={communityRole} prism={() => navigate('prism')} next={focus => { setProgress(previous => ({ ...previous, focus })); navigate('plan'); }} />}
+          {route === 'reflect' && <Reflect signedIn={Boolean(user)} role={progress.role} data={reflect} setData={setReflect} prism={() => navigate('prism')} next={focus => { setProgress(previous => ({ ...previous, focus })); navigate('plan'); }} />}
           {route === 'prism' && <Prism signedIn={Boolean(user)} openPlan={() => navigate('plan')} prompt={progress.prompt} update={prompt => setProgress(previous => ({ ...previous, prompt }))} role={progress.role} show={show} save={save} saveAnswer={lines => void save('Заметки', lines, 'generated')} editContext={() => navigate('context')} />}
           {route === 'plan' && <Plan signedIn={Boolean(user)} role={progress.role} focus={progress.focus} steps={plan} setSteps={setPlan} generated={planGenerated} setGenerated={setPlanGenerated} discuss={text => { setProgress(previous => ({ ...previous, prompt: text.slice(0, 2000) })); navigate('prism'); }} save={save} show={show} upload={() => navigate('prism')} next={() => navigate('team')} />}
           {route === 'final' && <Final role={progress.role} focus={progress.focus} planReady={progress.visited.includes(3)}
