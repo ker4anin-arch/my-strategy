@@ -63,7 +63,7 @@ export function Strategist({ role, prompt, save, onAnswer }: {
       } catch (failure) {
         if (controller.signal.aborted) return null;
         if (attempt === 1) {
-          setError('Не удалось получить ответ. Проверь соединение и повтори запрос.');
+          setError('Не удалось связаться с сервером. Проверь соединение и повтори запрос.');
           return null;
         }
       }

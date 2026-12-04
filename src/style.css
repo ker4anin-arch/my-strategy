@@ -1243,3 +1243,35 @@ html:has(.landing) { overflow-x: hidden; overflow-y: auto; }
 /* Финал: два блока и строка статуса плана. */
 .final-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .final-plan { margin-top: 10px; font-size: 12px; color: var(--muted); }
+
+/* Итоги: вклад на финале и сводка плана на шаге 5. */
+.final-contrib { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.final-contrib h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #7b8b97; margin: 0 0 6px; }
+.final-contrib ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 12.5px; }
+.final-contrib li strong { font-weight: 600; }
+.final-risk { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.team-plan-summary { margin-bottom: 10px; padding: 12px 14px; }
+.team-plan-summary h2 { font-size: 14px; margin-bottom: 6px; }
+.team-plan-summary ol { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.team-plan-summary strong { color: var(--ink); }
+
+
+/* ================= Мобильная сетка: одна колонка, без обрезания ================= */
+@media (max-width: 760px) {
+  .stepper ol { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .stepper-rail { display: none; }
+  .stepper li { justify-content: flex-start; }
+  .stepper button { flex-direction: row; align-items: center; gap: 8px; padding: 2px 0; }
+  .stepper-title { white-space: normal; }
+  .stepper-sub { display: none; }
+  .workspace { padding-left: 12px; padding-right: 12px; }
+  .prism-stage .prism-grid { grid-template-columns: minmax(0, 1fr); }
+  .prism-grid > section { overflow: visible; padding: 12px; }
+  .prism-grid > section > h2 { position: static; margin: 0 0 8px; padding: 0; }
+  .plan-board { grid-template-columns: minmax(0, 1fr); }
+  .strategy-grid, .split, .three-columns, .two-columns, .final-grid { grid-template-columns: minmax(0, 1fr); }
+  .info-rows article { align-items: flex-start; }
+  .stage-body > .actions { justify-content: stretch; flex-wrap: wrap; }
+  .stage-body > .actions .action { flex: 1 1 100%; justify-content: center; }
+  .chat-drawer { width: 100%; }
+}

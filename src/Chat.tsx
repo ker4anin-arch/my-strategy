@@ -61,7 +61,7 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
       const answer = (result.sections as StrategySection[]).map(section => section.text).join('\n\n');
       setMessages([...nextMessages, { id: newId(), role: 'assistant', text: answer }]);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Не удалось получить ответ.');
+      setError(failure instanceof Error && !/fetch|network/i.test(failure.message) ? failure.message : 'Не удалось связаться с сервером. Проверь соединение и повтори.');
     } finally {
       setPending(false);
     }

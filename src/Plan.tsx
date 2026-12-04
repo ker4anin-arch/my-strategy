@@ -49,13 +49,14 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
   }, [signedIn]);
 
   const materials = documents?.length ?? 0;
+  const docsKey = (documents ?? []).map(document => document.id + ':' + document.name).join(',');
+  const signature = role.trim() + '|' + focus + '|' + docsKey;
   const hasContext = Boolean(role.trim() || focus.trim());
   const canGenerate = Boolean(documents) && (materials > 0 || hasContext);
 
   async function generate() {
     if (!canGenerate || !documents || request.current) return;
-    const key = role.trim() + '|' + focus;
-    runningKey = key;
+    runningKey = signature;
     const controller = new AbortController();
     request.current = controller;
     setError('');
@@ -92,24 +93,24 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
           citations: section.citations,
         })));
         setGenerated(true);
-        setPlanFor(role.trim() + '|' + focus);
+        setPlanFor(signature);
         return;
       }
       setSteps(draftFromContext(documents));
       setGenerated(false);
-      setPlanFor(role.trim() + '|' + focus);
+      setPlanFor(signature);
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Не удалось сформировать план.');
     } finally {
       if (!controller.signal.aborted) setPending(false);
       if (request.current === controller) request.current = null;
-      if (runningKey === role.trim() + '|' + focus) runningKey = null;
+      if (runningKey === signature) runningKey = null;
     }
   }
 
   useEffect(() => {
     if (!documents || !canGenerate) return;
-    const current = role.trim() + '|' + focus;
+    const current = signature;
     if (planFor === current && steps.length) return;
     if (runningKey === current) return;
     setSteps([]);

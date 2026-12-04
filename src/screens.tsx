@@ -91,35 +91,21 @@ function parseEntries(text: string): ReflectEntry[] {
   const lines = text.split(/\n+/)
     .map(line => line.replace(/^[\s•\-–—*\d.)]+/, "").trim())
     .filter(line => line.length > 12);
-  const entries: ReflectEntry[] = [];
+  const shaped: ReflectEntry[] = [];
   for (const line of lines) {
     const split = /^([^:—–]{3,80})[:—–]\s*(.+)$/.exec(line);
-    if (split) {
-      entries.push({ title: split[1].trim(), text: split[2].trim() });
-    } else {
-      const sentence = line.split(/(?<=[.!?])\s+/)[0] ?? line;
-      entries.push({ title: sentence.slice(0, 80), text: line.length > sentence.length ? line.slice(sentence.length).trim() : "" });
-    }
-    if (entries.length === 3) break;
+    if (split) shaped.push({ title: split[1].trim(), text: split[2].trim() });
   }
-  const key = (value: string) => value.toLowerCase().replace(/\s+/g, " ").slice(0, 40);
-  if (entries.length < 3) {
-    for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-      const clean = sentence.trim();
-      if (clean.length < 20) continue;
-      const candidate = key(clean);
-      if (entries.some(entry => key(entry.title).includes(candidate) || candidate.includes(key(entry.title)))) continue;
-      entries.push({ title: clean.slice(0, 80), text: "" });
-      if (entries.length === 3) break;
-    }
+  if (shaped.length >= 2) return shaped.slice(0, 3);
+  const sentences = text.split(/(?<=[.!?])\s+/)
+    .map(sentence => sentence.trim())
+    .filter(sentence => sentence.length > 15);
+  const entries: ReflectEntry[] = [];
+  for (let index = 0; index < sentences.length && entries.length < 3; index += 2) {
+    const title = sentences[index].replace(/[.!?]+$/, "");
+    entries.push({ title: title.slice(0, 90), text: sentences[index + 1] ?? "" });
   }
-  const unique: ReflectEntry[] = [];
-  for (const entry of entries) {
-    const candidate = key(entry.title);
-    if (unique.some(item => key(item.title).includes(candidate) || candidate.includes(key(item.title)))) continue;
-    unique.push(entry);
-  }
-  return unique.slice(0, 3);
+  return entries;
 }
 
 function parseDirections(text: string): { title: string; items: string[] }[] {
@@ -141,13 +127,15 @@ function parseReflect(sections: { text: string }[]): ReflectData {
   };
 }
 
-export function Reflect({ prism, next, role, signedIn, data, setData }: {
+export function Reflect({ prism, next, role, signedIn, data, setData, cacheKey, setCacheKey }: {
   prism: () => void;
   next: (focus: string) => void;
   role: string;
   signedIn: boolean;
   data: ReflectData | null;
   setData: (value: ReflectData | null) => void;
+  cacheKey: string;
+  setCacheKey: (value: string) => void;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -155,7 +143,10 @@ export function Reflect({ prism, next, role, signedIn, data, setData }: {
   const [picked, setPicked] = useState<number[]>([0]);
 
   useEffect(() => {
-    if (!signedIn || !role.trim() || data) return;
+    if (!signedIn || !role.trim()) return;
+    const key = role.trim();
+    if (data && cacheKey !== key) { setData(null); return; }
+    if (data) return;
     let active = true;
     setPending(true);
     setError('');
@@ -176,15 +167,17 @@ export function Reflect({ prism, next, role, signedIn, data, setData }: {
       .then(sections => {
         if (!active) return;
         const parsed = parseReflect(sections);
-        if (parsed.opportunities.length && parsed.directions.length) setData(parsed);
+        if (parsed.opportunities.length && parsed.directions.length) { setData(parsed); setCacheKey(key); }
         else throw new Error('Ответ модели неполный — показываем пример ниже.');
       })
       .catch(failure => {
-        if (active) setError(failure instanceof Error ? failure.message : 'Не удалось собрать рекомендации.');
+        if (!active) return;
+        const message = failure instanceof Error && !/fetch|network/i.test(failure.message) ? failure.message : 'Не удалось связаться с сервером. Проверь соединение и повтори.';
+        setError(message);
       })
       .finally(() => { if (active) setPending(false); });
     return () => { active = false; };
-  }, [signedIn, role, data, attempt, setData]);
+  }, [signedIn, role, data, cacheKey, attempt, setData, setCacheKey]);
 
   const fallback = {
     opportunities: opportunities.map(item => ({ title: item.title, text: item.text })),
@@ -227,6 +220,7 @@ export function Reflect({ prism, next, role, signedIn, data, setData }: {
     {error && <p className="reflect-status" role="status">
       {error} <button type="button" className="link-button" onClick={() => { setData(null); setAttempt(value => value + 1); }}>Собрать заново</button>
     </p>}
+    {!data && !loading && <p className="reflect-status">Показан пример, а не результат по твоему контексту. <button type="button" className="link-button" onClick={() => { setData(null); setAttempt(value => value + 1); }}>Попробовать снова</button></p>}
     {data && !error && <p className="reflect-status is-ok">
       Собрано по твоему контексту с шага 2.{' '}
       <button type="button" className="link-button" onClick={() => { setData(null); setAttempt(value => value + 1); }}>Собрать заново</button>
@@ -420,9 +414,10 @@ const teamRoles = [
   { icon: Megaphone, title: 'Внутренние коммуникации' }, { icon: UserRound, title: 'HRBP' }, { icon: Layers, title: 'Продукт' },
 ];
 
-export function Team({ selected, toggle, save, share, finish }: {
+export function Team({ selected, toggle, save, share, finish, plan }: {
   selected: string[]; toggle: (title: string) => void; save: (kind: string, lines: string[]) => void;
   share: (lines: string[]) => void; finish: () => void;
+  plan: { days: number; detail: string; title: string }[];
 }) {
   const initiative = [
     'Цель: увеличить использование AI-практик в продуктовых командах',
@@ -432,6 +427,13 @@ export function Team({ selected, toggle, save, share, finish }: {
   ];
   return <>
     <Heading badge="Шаг 5 из 5" accent="Объединяй и реализуй" end="вместе" description="Собери коллег вокруг общей инициативы, чтобы вместе превратить идеи в результат." />
+    {plan.length > 0 && <section className="panel team-plan-summary">
+      <h2>Итог шага 4</h2>
+      <ol>{plan.map(step => {
+        const action = /Действие:\s*(.+)/i.exec(step.detail)?.[1] ?? step.title;
+        return <li key={step.days}><strong>{step.days} дней</strong> — {action.slice(0, 140)}</li>;
+      })}</ol>
+    </section>}
     <div className="split team-split">
       <section className="panel team"><div className="section-title"><h2>Командное пространство</h2><span className="chip"><Target />Пространства</span></div>
         <div className="team-roles">{teamRoles.map(({ icon, title }) => <button key={title} className="mini" aria-pressed={selected.includes(title)} onClick={() => toggle(title)}><IconTile icon={icon} />{title}</button>)}</div>
@@ -477,7 +479,11 @@ export function Final({ role, focus, planReady, prism, plan, context, reflect }:
         <div><h4>Твоя роль</h4><p>{role.trim() ? role.trim().slice(0, 260) + (role.trim().length > 260 ? '…' : '') : 'Роль не заполнена — вернись на шаг 2.'}</p></div>
         <div><h4>С чего начинаешь</h4><p>{focus || 'Направление не выбрано — вернись на шаг 3.'}</p></div>
       </div>
-      {reflect?.opportunities?.length ? <p className="final-plan">Вклад: {reflect.opportunities[0].title}</p> : null}
+      {reflect && reflect.opportunities.length > 0 && <div className="final-contrib">
+        <h4>Где твой вклад заметнее</h4>
+        <ul>{reflect.opportunities.map(item => <li key={item.title}><strong>{item.title}</strong>{item.text ? ' — ' + item.text : ''}</li>)}</ul>
+        {reflect.risks.length > 0 && <p className="final-risk">Главный риск: <strong>{reflect.risks[0].title}</strong>{reflect.risks[0].text ? ' — ' + reflect.risks[0].text : ''}</p>}
+      </div>}
       <p className="final-plan">{planReady ? 'План на 30, 60 и 90 дней собран — открой его на шаге 4.' : 'План ещё не сформирован.'}</p>
       <p className="final-lead">Хочешь больше, глубже, дальше — используй поток и AI Стратега в ежедневных задачах. Вместе мы сделаем Сбер лучше.</p>
     </section>
