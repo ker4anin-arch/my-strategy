@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, CodeXml, FileText, Layers, List, Megaphone, Send, Sparkles, Sprout, Target, TrendingUp, Triangle, UserRound, UsersRound, Zap } from 'lucide-react';
 import { changes, example, opportunities, risks, steps, strategy } from './content';
 import { Strategist } from './Strategist';
+import type { StrategySection } from './StrategyEvidence';
 import { ContextUploads } from './ContextUploads';
 import { Action, Artwork, Checks, Heading, IconTile, InfoRows } from './ui';
 
@@ -134,7 +135,7 @@ export function Reflect({ prism, next, role, signedIn, data, setData }: {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const [picked, setPicked] = useState<number[]>([]);
+  const [picked, setPicked] = useState<number[]>([0]);
 
   useEffect(() => {
     if (!signedIn || !role.trim() || data) return;
@@ -273,18 +274,15 @@ function readLocalArtifacts(): SavedArtifact[] {
     return [];
   }
 }
-const analyses = [
-  { icon: CircleCheck, title: 'На что уже работает', text: 'Регулярные встречи помогают командам обмениваться опытом, а заметки сохраняют выводы.' },
-  { icon: CircleAlert, title: 'Что упущено', text: 'У части мероприятий пока нет измеримой цели, а выводы встреч не всегда становятся задачами.' },
-  { icon: TrendingUp, title: 'Что можно усилить', text: 'Добавь целевую метрику к циклу мероприятий и свяжи выводы встреч с рабочими задачами.' },
-];
 
-export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, openPlan, editContext }: {
+export function Prism({ prompt, update, role, focus, show, save, saveAnswer, signedIn, openPlan, editContext }: {
   prompt: string; update: (value: string) => void; role: string; signedIn: boolean; openPlan: () => void; saveAnswer: (lines: string[]) => void;
+  focus: string;
   show: (title: string, lines: string[]) => void; save: (kind: string, lines: string[]) => void; editContext: () => void;
 }) {
   const [saved, setSaved] = useState<SavedArtifact[] | null>(null);
   const [files, setFiles] = useState<ContextFile[]>([]);
+  const [answer, setAnswer] = useState<StrategySection[]>([]);
 
   useEffect(() => {
     if (!signedIn) {
@@ -337,6 +335,7 @@ export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, 
           {role.trim()
             ? <><button className="chip" onClick={() => show('Роль', [role])}><UserRound />Роль</button><button className="chip" onClick={editContext}>Изменить</button></>
             : <span className="harness-empty">Роль не заполнена — <button type="button" className="link-button" onClick={editContext}>укажи её на шаге 2</button>.</span>}
+          {focus.trim() && <button className="chip" onClick={() => show('Изменение с шага 3', [focus])}><Target />Изменение</button>}
         </div></div>
         <ContextUploads signedIn={signedIn} onPlan={openPlan} />
         {sources.map(({ icon, title, noun }) => {
@@ -360,10 +359,17 @@ export function Prism({ prompt, update, role, show, save, saveAnswer, signedIn, 
           <textarea id="strategist-prompt" value={prompt} onChange={event => update(event.target.value)} maxLength={2000} />
           <small>{prompt.length.toLocaleString('ru-RU')} / 2 000</small>
         </div>
-        <Strategist role={role} prompt={prompt} save={saveAnswer} />
-        {analyses.map(({ icon, title, text }) => <details className="mini disclosure" key={title}>
-          <summary><IconTile icon={icon} />{title}<span className="chevron" aria-hidden="true">›</span></summary><p>{text}</p>
-        </details>)}
+        <Strategist role={role} prompt={prompt} save={saveAnswer} onAnswer={setAnswer} />
+        {answer.length > 0
+          ? answer.map(section => <details className="mini disclosure" key={section.title} open>
+            <summary><IconTile icon={CircleCheck} />{section.title}<span className="chevron" aria-hidden="true">›</span></summary>
+            <p>{section.text.split(/(?<=[.!?])\s+/)[0]}</p>
+          </details>)
+          : <p className="advice-empty">
+            {(role.trim() ? 'Роль с шага 2: ' + role.trim().slice(0, 140) + (role.trim().length > 140 ? '… ' : '. ') : '')
+              + (files.length ? 'Контекст: ' + files.map(file => file.name).join(', ') + '. ' : '')
+              + 'Запроси вывод — краткое заключение появится здесь.'}
+          </p>}
       </section>
       <section className="panel"><h2>Что делать дальше</h2>
         {advice.length

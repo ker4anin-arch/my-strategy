@@ -1136,3 +1136,15 @@ html:has(.landing) { overflow-x: hidden; overflow-y: auto; }
 .reflect-stage .info-rows article { padding: 2px 0; }
 .reflect-stage .changes { padding: 6px 10px; }
 .reflect-stage .stage-body { gap: 4px; }
+
+/* Тело шага снова растягивается: панель действий прижата к низу области. */
+.workspace .stage-body { flex: 1 1 auto; min-height: 0; }
+
+/* Диалог после ответа AI Стратега. */
+.strategist-thread { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.thread-turn { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 12px; background: #F3F8F4; }
+.thread-question { font-size: 12px; font-weight: 600; }
+.thread-answer { font-size: 12px; color: var(--muted); white-space: pre-line; }
+.thread-input { display: flex; gap: 8px; }
+.thread-input input { flex: 1; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 12px; background: #fff; }
+.thread-input .action { min-height: 36px; font-size: 12px; }

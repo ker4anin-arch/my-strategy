@@ -153,7 +153,7 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
     <div className="actions">
       {pending
         ? <p className="plan-pending" role="status">Составляем план по материалам… около 40 секунд</p>
-        : steps.length === 0 && <Action onClick={() => void generate()}>Сформировать план</Action>}
+        : steps.length === 0 && documents && documents.length > 0 && <Action onClick={() => void generate()}>Сформировать план</Action>}
       {steps.length > 0 && <Action secondary icon={Sparkles} onClick={() => discuss(entries.join('\n'))}>Обсудить с AI</Action>}
       <Action secondary onClick={next}>Перейти к шагу 5</Action>
       {steps.length > 0 && <Action onClick={() => save('Задачи', entries, source)}>Зафиксировать всё</Action>}
