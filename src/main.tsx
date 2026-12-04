@@ -10,6 +10,8 @@ import { Plan } from './Plan';
 import type { PlanStep } from './planFromContext';
 import { Landing } from './Landing';
 import './style.css';
+import './layout.css';
+import './plan-cards.css';
 
 type Artifact = { kind: string; lines: string[] };
 type Progress = { role: string; prompt: string; visited: number[]; team: string[]; artifacts: Artifact[]; focus: string };
@@ -239,7 +241,10 @@ function App({ user }: { user: Account | null }) {
     <div className="background" aria-hidden="true"><i /><i /><i /></div>
     <header className="site-header">
       <a className="brand" href="#" aria-label="Сбер, Моя стратегия — главная"><span className="sber"><span className="sber-mark"><Check /></span>СБЕР</span><strong>Моя стратегия</strong></a>
-      <a className="strategy-link" href={officialStrategy} target="_blank" rel="noreferrer">Стратегия 2029 <ArrowRight /></a>
+      <nav className="header-actions" aria-label="Помощник и источник стратегии">
+        <a className="strategy-link" href={officialStrategy} target="_blank" rel="noreferrer" aria-label="Официальная Стратегия 2029"><span>Стратегия 2029</span><ArrowRight aria-hidden="true" /></a>
+        {route && !chatOpen && <button type="button" className="chat-launcher" onClick={() => setChatOpen(true)}><Sparkles aria-hidden="true" />AI Стратег</button>}
+      </nav>
 
     </header>
     {error && <p className="account-error" role="alert">{error}</p>}
@@ -263,12 +268,8 @@ function App({ user }: { user: Account | null }) {
       </main>}
     <DetailDialog detail={detail} close={() => setDetail(null)} />
     {chatOpen && <>
-      <div className="drawer-backdrop" onClick={() => setChatOpen(false)} />
       <Chat role={progress.role} focus={progress.focus} messages={chat} setMessages={setChat} initial={progress.prompt} onClose={() => setChatOpen(false)} />
     </>}
-    {route && !chatOpen && <button type="button" className="chat-fab" onClick={() => setChatOpen(true)}>
-      <Sparkles size={16} />AI Стратег
-    </button>}
   </>;
 }
 

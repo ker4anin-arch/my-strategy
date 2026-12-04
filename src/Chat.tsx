@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Send, Sparkles, X } from 'lucide-react';
 import type { StrategySection } from './StrategyEvidence';
 
@@ -24,13 +24,8 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
   onClose: () => void;
 }) {
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
 
   const [input, setInput] = useState(initial ?? '');
   const [pending, setPending] = useState(false);
@@ -76,13 +71,14 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
     }
   }
 
-  return <aside className="chat-drawer" role="dialog" aria-modal="true" aria-label="Диалог с AI Стратегом">
+  return <dialog ref={dialog} className="chat-drawer" onClose={onClose} aria-label="Диалог с AI Стратегом"
+    onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
     <header className="chat-drawer-head">
       <div>
         <span className="plan-step">AI Стратег</span>
         <h2>Диалог</h2>
       </div>
-      <button type="button" className="chat-close" onClick={onClose} aria-label="Закрыть диалог"><X size={16} /></button>
+      <button type="button" className="chat-close" onClick={() => dialog.current?.close()} aria-label="Закрыть диалог"><X size={16} /></button>
     </header>
 
     {messages.length === 0
@@ -118,5 +114,5 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
         </button>
       </div>
     </div>
-  </aside>;
+  </dialog>;
 }

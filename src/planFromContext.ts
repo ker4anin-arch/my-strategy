@@ -4,6 +4,18 @@ import type { StrategyCitation } from './StrategyEvidence';
 export const planDays = [30, 60, 90] as const;
 export type PlanStep = { days: typeof planDays[number]; title: string; detail: string; source?: string; citations?: StrategyCitation[] };
 
+export function planFields(text: string) {
+  const fields = { action: '', work: '', metric: '', basis: '' };
+  const labels: Record<string, keyof typeof fields> = { 'Действие': 'action', 'Моя работа': 'work', 'Метрика': 'metric', 'Опора': 'basis' };
+  const pattern = /^\s*(Действие|Моя работа|Метрика|Опора)\s*:\s*/gm;
+  const matches = [...text.matchAll(pattern)];
+  for (let index = 0; index < matches.length; index++) {
+    const match = matches[index];
+    fields[labels[match[1]]] = text.slice(match.index! + match[0].length, matches[index + 1]?.index ?? text.length).trim();
+  }
+  return fields;
+}
+
 function usableLines(document: ContextDocument) {
   const xlsx = document.name.toLowerCase().endsWith('.xlsx');
   const lines: string[] = [];
