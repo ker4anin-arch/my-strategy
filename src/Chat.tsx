@@ -38,15 +38,24 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
     setError('');
     setPending(true);
     try {
-      const response = await fetch('/api/strategist', {
+      const body = JSON.stringify({
+        stage: 'prism',
+        text: question + (history ? '\nКонтекст диалога:\n' + history : ''),
+        context: (role + ' ' + focus).trim().slice(0, 1900),
+      });
+      let response = await fetch('/api/strategist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
-        body: JSON.stringify({
-          stage: 'prism',
-          text: question + (history ? '\nКонтекст диалога:\n' + history : ''),
-          context: (role + ' ' + focus).trim().slice(0, 1900),
-        }),
+        body,
       });
+      if (response.status === 429 || response.status >= 500) {
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        response = await fetch('/api/strategist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
+          body,
+        });
+      }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Не удалось получить ответ.');
       const answer = (result.sections as StrategySection[]).map(section => section.text).join('\n\n');

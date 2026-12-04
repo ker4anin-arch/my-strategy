@@ -9,6 +9,8 @@ import { evidenceLines, StrategyEvidence, type StrategySection } from './Strateg
 
 const dayHints = ['быстрый эффект', 'закрепление', 'новая норма'];
 
+let runningKey: string | null = null;
+
 function planFields(text: string) {
   const grab = (label: string) => {
     const match = new RegExp('^\\s*' + label + '\\s*:\\s*(.+)$', 'im').exec(text);
@@ -52,6 +54,8 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
 
   async function generate() {
     if (!canGenerate || !documents || request.current) return;
+    const key = role.trim() + '|' + focus;
+    runningKey = key;
     const controller = new AbortController();
     request.current = controller;
     setError('');
@@ -99,6 +103,7 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
     } finally {
       if (!controller.signal.aborted) setPending(false);
       if (request.current === controller) request.current = null;
+      if (runningKey === role.trim() + '|' + focus) runningKey = null;
     }
   }
 
@@ -106,6 +111,7 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
     if (!documents || !canGenerate) return;
     const current = role.trim() + '|' + focus;
     if (planFor === current && steps.length) return;
+    if (runningKey === current) return;
     setSteps([]);
     setGenerated(false);
     void generate();

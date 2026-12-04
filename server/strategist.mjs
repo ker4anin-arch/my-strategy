@@ -599,7 +599,7 @@ export function createStrategist({ credentials, scope, model, provider = 'gigach
     }
     if (req.method !== 'POST') return respond(405, { error: 'Метод не поддерживается.' });
     if (!configured) return respond(503, { error: openai ? 'Для AI Стратега нужно настроить ключ провайдера.' : 'Для AI Стратега нужно настроить ключ GigaChat.' });
-    if (inFlight >= 4) return respond(429, { error: 'AI Стратег обрабатывает другие запросы. Попробуй чуть позже.' });
+    if (inFlight >= 8) return respond(429, { error: 'AI Стратег обрабатывает другие запросы. Попробуй чуть позже.' });
     inFlight++;
     try {
       const input = await readInput(req);
