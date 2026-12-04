@@ -833,7 +833,7 @@ body { overflow: hidden; }
   border-bottom: 0;
   border-radius: 14px 14px 0 0;
   background: #fff;
-  box-shadow: 0 -10px 24px rgba(16, 19, 20, .06);
+  box-shadow: none;
 }
 .stage-body > .actions .action { min-height: 40px; font-size: 13px; padding: 0 16px; }
 .stage-body > .actions .action + .action { margin-left: 0; }
@@ -927,3 +927,45 @@ body { overflow: hidden; }
 .plan-col-head { padding-bottom: 6px; }
 .plan-lead { font-size: 12px; }
 .plan-materials { padding: 6px 8px; margin-bottom: 8px; }
+
+/* ================= MagicCard: светящаяся окантовка за курсором ================= */
+.panel, .plan-col, .mini { position: relative; }
+.panel::before, .plan-col::before, .mini::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(33, 160, 56, .65) 0%,
+    rgba(163, 205, 57, .45) 35%,
+    rgba(15, 168, 224, .25) 60%,
+    transparent 78%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+.panel:hover::before, .plan-col:hover::before, .mini:hover::before,
+.panel:focus-within::before, .plan-col:focus-within::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .panel::before, .plan-col::before, .mini::before { transition: none; }
+}
+
+/* MagicCard v2: окантовка 2 px + мягкая внутренняя подсветка. */
+.panel::before, .plan-col::before, .mini::before { inset: -1.5px; padding: 1.5px; opacity: 0; }
+.panel::after, .plan-col::after, .mini::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(163, 205, 57, .18), rgba(33, 160, 56, .08) 45%, transparent 70%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+.panel:hover::after, .plan-col:hover::after, .mini:hover::after, .panel:focus-within::after, .plan-col:focus-within::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .panel::after, .plan-col::after, .mini::after { transition: none; } }

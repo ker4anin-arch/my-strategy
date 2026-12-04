@@ -204,6 +204,31 @@ function App({ user }: { user: Account | null }) {
     });
   }
 
+  // MagicCard: окантовка подсвечивается там, где курсор (как в magicui).
+  useEffect(() => {
+    const card = (target: EventTarget | null) => {
+      const el = target instanceof Element ? target.closest('.panel, .plan-col, .mini') : null;
+      return el instanceof HTMLElement ? el : null;
+    };
+    const move = (event: PointerEvent) => {
+      const el = card(event.target);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--mx", event.clientX - rect.left + "px");
+      el.style.setProperty("--my", event.clientY - rect.top + "px");
+    };
+    const leave = (event: PointerEvent) => {
+      const el = card(event.target);
+      if (el) { el.style.removeProperty("--mx"); el.style.removeProperty("--my"); }
+    };
+    document.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerout", leave, { passive: true });
+    return () => {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerout", leave);
+    };
+  }, []);
+
   return <>
     <div className="background" aria-hidden="true"><i /><i /><i /></div>
     <header className="site-header">
