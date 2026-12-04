@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Check } from 'lucide-react';
 
 export type StepKey = 'understand' | 'context' | 'reflect' | 'plan' | 'team';
@@ -10,29 +11,30 @@ export const steps: { key: StepKey; label: string; hint: string }[] = [
   { key: 'team', label: 'Объединяй', hint: 'Команда' },
 ];
 
-/** Горизонтальный прогресс пути: узлы соединены лучом, по которому бежит свет. */
+/** Roadmap-рейл пути: точки на одной линии, заливка до текущего шага
+ *  анимируется один раз при монтировании. Под 760 px — вертикальный список. */
 export function Stepper({ current, complete, navigate }: {
   current: string;
   complete: number[];
   navigate: (route: string) => void;
 }) {
-  const activeIndex = steps.findIndex(step => step.key === current);
+  const activeIndex = Math.max(0, steps.findIndex(step => step.key === current));
+  const fill = `${(activeIndex / (steps.length - 1)) * 100}%`;
   return <nav className="stepper" aria-label="Шаги пути">
+    <div className="stepper-rail" aria-hidden="true"><i style={{ '--fill': fill } as CSSProperties} /></div>
     <ol>
       {steps.map((step, index) => {
-        const index_home = index + 1;
-        const done = complete.includes(index_home);
-        const active = step.key === current;
-        return <li key={step.key} className={active ? 'is-active' : done ? 'is-done' : activeIndex > index ? 'is-passed' : ''}>
-          {index > 0 && <span className="stepper-beam" aria-hidden="true"><i /></span>}
+        const active = index === activeIndex;
+        const done = !active && (complete.includes(index + 1) || index < activeIndex);
+        const state = active ? 'current' : done ? 'done' : 'planned';
+        return <li key={step.key} className={'is-' + state}>
           <button type="button" onClick={() => navigate(step.key)} aria-current={active ? 'step' : undefined}>
-            <span className="stepper-node">{done ? <Check size={13} strokeWidth={3} /> : index_home}</span>
-            <span className="stepper-label">{step.label}</span>
-            <span className="stepper-hint">{step.hint}</span>
+            <span className="stepper-dot">{done ? <Check size={12} strokeWidth={3} /> : index + 1}</span>
+            <span className="stepper-title">{step.label}</span>
+            <span className="stepper-sub">{active ? 'сейчас' : done ? 'готово' : step.hint}</span>
           </button>
         </li>;
       })}
     </ol>
-    <span className="stepper-track" aria-hidden="true"><i /></span>
   </nav>;
 }
