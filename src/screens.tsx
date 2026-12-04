@@ -463,8 +463,9 @@ export function StepNav({ current, complete, navigate }: {
     </button>)}
   </nav>;
 }
-export function Final({ role, focus, planReady, prism, plan, context }: {
+export function Final({ role, focus, planReady, prism, plan, context, reflect }: {
   role: string; focus: string; planReady: boolean;
+  reflect?: ReflectData | null;
   prism: () => void; plan: () => void; context: () => void;
 }) {
   return <>
@@ -473,11 +474,11 @@ export function Final({ role, focus, planReady, prism, plan, context }: {
       <h2>Смотри как классно</h2>
       <p>Вот ты, вот твоя роль. В цикле Стратегии 2029 ты уже сейчас можешь вносить вклад — и делать это регулярно.</p>
       <div className="two-columns final-grid">
-        <div><h4>Твоя роль</h4><p>{role.trim() || 'Роль не заполнена — вернись на шаг 2.'}</p></div>
+        <div><h4>Твоя роль</h4><p>{role.trim() ? role.trim().slice(0, 260) + (role.trim().length > 260 ? '…' : '') : 'Роль не заполнена — вернись на шаг 2.'}</p></div>
         <div><h4>С чего начинаешь</h4><p>{focus || 'Направление не выбрано — вернись на шаг 3.'}</p></div>
       </div>
+      {reflect?.opportunities?.length ? <p className="final-plan">Вклад: {reflect.opportunities[0].title}</p> : null}
       <p className="final-plan">{planReady ? 'План на 30, 60 и 90 дней собран — открой его на шаге 4.' : 'План ещё не сформирован.'}</p>
-      <p className="final-lead">Хочешь больше, глубже, дальше — используй поток и AI Стратега в ежедневных задачах. Вместе мы сделаем Сбер лучше.</p>
       <p className="final-lead">Хочешь больше, глубже, дальше — используй поток и AI Стратега в ежедневных задачах. Вместе мы сделаем Сбер лучше.</p>
     </section>
     <div className="actions">

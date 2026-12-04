@@ -109,9 +109,9 @@ async function readInput(req) {
     throw invalid(400, 'Не удалось прочитать запрос.');
   }
   if (!input || !Object.hasOwn(stages, input.stage) ||
-      typeof input.text !== 'string' || !input.text.trim() || input.text.length > 2000 ||
-      typeof input.context !== 'string' || input.context.length > 2000) {
-    throw invalid(400, 'Заполни запрос и проверь длину полей. Допустимо до 2 000 символов на поле.');
+      typeof input.text !== 'string' || !input.text.trim() || input.text.length > 6000 ||
+      typeof input.context !== 'string' || input.context.length > 6000) {
+    throw invalid(400, 'Заполни запрос и проверь длину полей. Допустимо до 6 000 символов на поле.');
   }
   return input;
 }

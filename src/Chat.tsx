@@ -40,8 +40,8 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
     try {
       const body = JSON.stringify({
         stage: 'prism',
-        text: question + (history ? '\nКонтекст диалога:\n' + history : ''),
-        context: (role + ' ' + focus).trim().slice(0, 1900),
+        text: (question + (history ? '\nКонтекст диалога:\n' + history : '')).slice(0, 5900),
+        context: (role + ' ' + focus).trim().slice(0, 5900),
       });
       let response = await fetch('/api/strategist', {
         method: 'POST',

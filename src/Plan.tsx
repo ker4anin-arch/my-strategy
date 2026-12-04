@@ -80,7 +80,7 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
               + (materials
                 ? ' В каждом разделе обоснуй действие конкретным содержимым файла и укажи имя файла.'
                 : ' Файлов нет — не выдумывай имена, опирайся на роль и стратегию.'),
-            context: role,
+            context: role.slice(0, 5900),
           }),
         });
         const result = await response.json();

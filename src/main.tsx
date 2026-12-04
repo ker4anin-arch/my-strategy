@@ -252,7 +252,7 @@ function App({ user }: { user: Account | null }) {
           {route === 'reflect' && <Reflect signedIn={Boolean(user)} role={progress.role} data={reflect} setData={setReflect} prism={() => navigate('prism')} next={focus => { setProgress(previous => ({ ...previous, focus })); navigate('plan'); }} />}
           {route === 'prism' && <Prism signedIn={Boolean(user)} openPlan={() => navigate('plan')} focus={progress.focus} prompt={progress.prompt} update={prompt => setProgress(previous => ({ ...previous, prompt }))} role={progress.role} show={show} save={save} saveAnswer={lines => void save('Заметки', lines, 'generated')} editContext={() => navigate('context')} />}
           {route === 'plan' && <Plan signedIn={Boolean(user)} role={progress.role} focus={progress.focus} steps={plan} setSteps={setPlan} planFor={planFor} setPlanFor={setPlanFor} generated={planGenerated} setGenerated={setPlanGenerated} discuss={text => { setProgress(previous => ({ ...previous, prompt: text.slice(0, 2000) })); setChatOpen(true); }} save={save} show={show} upload={() => navigate('prism')} next={() => navigate('team')} />}
-          {route === 'final' && <Final role={progress.role} focus={progress.focus} planReady={progress.visited.includes(3)}
+          {route === 'final' && <Final role={progress.role} focus={progress.focus} planReady={progress.visited.includes(3)} reflect={reflect}
             prism={() => navigate('prism')} plan={() => navigate('plan')} context={() => navigate('context')} />}          {route === 'team' && <Team selected={progress.team} toggle={title => setProgress(previous => ({
             ...previous,
             team: previous.team.includes(title) ? previous.team.filter(item => item !== title) : [...previous.team, title],
