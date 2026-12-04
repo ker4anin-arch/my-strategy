@@ -1104,3 +1104,12 @@ body { overflow: hidden; }
 
 /* Линия рейла проходит через центры точек: центр точки 14 px, толщина 2 px. */
 .stepper-rail { top: 13px; }
+
+/* Лендинг скролл-зависимый: разрешаем прокрутку только когда он на экране. */
+html:has(.landing), body:has(.landing) { overflow-y: auto; height: auto; }
+#root:has(.landing) { height: auto; overflow: visible; display: block; }
+body:has(.landing) .landing-driver { height: 300vh; }
+
+/* overflow-x у body ломал position: sticky у сцены лендинга. */
+body:has(.landing) { overflow: visible; }
+html:has(.landing) { overflow-x: hidden; overflow-y: auto; }
