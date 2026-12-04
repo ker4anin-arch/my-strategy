@@ -18,14 +18,16 @@ export function Stepper({ current, complete, navigate }: {
   complete: number[];
   navigate: (route: string) => void;
 }) {
-  const activeIndex = Math.max(0, steps.findIndex(step => step.key === current));
-  const fill = `${(activeIndex / (steps.length - 1)) * 100}%`;
+  const found = steps.findIndex(step => step.key === current);
+  const activeIndex = found;
+  const fill = activeIndex < 0 ? '100%' : `${(activeIndex / (steps.length - 1)) * 100}%`;
   return <nav className="stepper" aria-label="Шаги пути">
     <div className="stepper-rail" aria-hidden="true"><i style={{ '--fill': fill } as CSSProperties} /></div>
     <ol>
       {steps.map((step, index) => {
         const active = index === activeIndex;
-        const done = !active && (complete.includes(index + 1) || index < activeIndex);
+        const pathDone = activeIndex < 0;
+        const done = pathDone || (!active && (complete.includes(index + 1) || index < activeIndex));
         const state = active ? 'current' : done ? 'done' : 'planned';
         return <li key={step.key} className={'is-' + state}>
           <button type="button" onClick={() => navigate(step.key)} aria-current={active ? 'step' : undefined}>

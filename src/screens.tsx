@@ -472,11 +472,12 @@ export function Final({ role, focus, planReady, prism, plan, context }: {
     <section className="panel final-panel">
       <h2>Смотри как классно</h2>
       <p>Вот ты, вот твоя роль. В цикле Стратегии 2029 ты уже сейчас можешь вносить вклад — и делать это регулярно.</p>
-      <div className="three-columns final-grid">
+      <div className="two-columns final-grid">
         <div><h4>Твоя роль</h4><p>{role.trim() || 'Роль не заполнена — вернись на шаг 2.'}</p></div>
         <div><h4>С чего начинаешь</h4><p>{focus || 'Направление не выбрано — вернись на шаг 3.'}</p></div>
-        <div><h4>План</h4><p>{planReady ? 'План на 30, 60 и 90 дней собран.' : 'План ещё не сформирован.'}</p></div>
       </div>
+      <p className="final-plan">{planReady ? 'План на 30, 60 и 90 дней собран — открой его на шаге 4.' : 'План ещё не сформирован.'}</p>
+      <p className="final-lead">Хочешь больше, глубже, дальше — используй поток и AI Стратега в ежедневных задачах. Вместе мы сделаем Сбер лучше.</p>
       <p className="final-lead">Хочешь больше, глубже, дальше — используй поток и AI Стратега в ежедневных задачах. Вместе мы сделаем Сбер лучше.</p>
     </section>
     <div className="actions">
