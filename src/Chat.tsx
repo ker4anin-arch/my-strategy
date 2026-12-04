@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Send, Sparkles } from 'lucide-react';
+import { Send, Sparkles, X } from 'lucide-react';
 import type { StrategySection } from './StrategyEvidence';
 
 export type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string };
@@ -15,12 +15,13 @@ function newId() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-export function Chat({ role, focus, messages, setMessages, initial }: {
+export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
   role: string;
   focus: string;
   messages: ChatMessage[];
   setMessages: (messages: ChatMessage[]) => void;
   initial?: string;
+  onClose: () => void;
 }) {
   const [input, setInput] = useState(initial ?? '');
   const [pending, setPending] = useState(false);
@@ -57,17 +58,19 @@ export function Chat({ role, focus, messages, setMessages, initial }: {
     }
   }
 
-  return <div className="chat">
-    <header className="chat-head">
-      <span className="plan-step">Шаг 6 из 6</span>
-      <h1>Диалог со стратегом</h1>
-      <p className="plan-lead">Спрашивай о своей работе, приоритетах и следующем шаге. Стратег помнит роль со шага 2 и выбранное изменение со шага 3.</p>
+  return <aside className="chat-drawer" role="dialog" aria-modal="true" aria-label="Диалог с AI Стратегом">
+    <header className="chat-drawer-head">
+      <div>
+        <span className="plan-step">AI Стратег</span>
+        <h2>Диалог</h2>
+      </div>
+      <button type="button" className="chat-close" onClick={onClose} aria-label="Закрыть диалог"><X size={16} /></button>
     </header>
 
     {messages.length === 0
       ? <section className="panel chat-empty">
         <p className="chat-empty-title"><Sparkles size={16} />С чего начнём?</p>
-        <p className="chat-empty-hint">Опиши ситуацию своими словами или выбери вопрос — ответ придёт с опорой на Стратегию 2029.</p>
+        <p className="chat-empty-hint">Стратег помнит роль со шага 2 и выбранное изменение со шага 3. Выбери вопрос или напиши свой.</p>
         <div className="thread-samples">
           {samples.map(sample => <button type="button" key={sample} className="chip" onClick={() => setInput(sample)}>{sample}</button>)}
         </div>
@@ -97,5 +100,5 @@ export function Chat({ role, focus, messages, setMessages, initial }: {
         </button>
       </div>
     </div>
-  </div>;
+  </aside>;
 }

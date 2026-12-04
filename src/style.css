@@ -1218,3 +1218,17 @@ html:has(.landing) { overflow-x: hidden; overflow-y: auto; }
 .chat-bubble.is-bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
 .chat-bubble.is-pending { color: var(--muted); font-style: italic; }
 .stage-chat-composer { margin-top: auto; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+/* Диалог со стратегом — панель справа, доступная с любого шага. */
+.chat-fab { position: fixed; right: 18px; bottom: 18px; z-index: 20; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--green); color: #fff; font: inherit; font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(33, 160, 56, .3); cursor: pointer; }
+.chat-fab:hover { background: var(--green-dk); }
+.drawer-backdrop { position: fixed; inset: 0; z-index: 25; background: rgba(16, 19, 20, .18); backdrop-filter: blur(2px); }
+.chat-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 30; width: min(560px, 94vw); display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #F5F4F0; border-left: 1px solid var(--line); box-shadow: -16px 0 40px rgba(16, 19, 20, .14); animation: drawer-in .28s cubic-bezier(.16, 1, .3, 1); }
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .chat-drawer { animation: none; } }
+.chat-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.chat-drawer-head h2 { font-size: 18px; margin: 2px 0 0; }
+.chat-close { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.chat-drawer .chat-thread { flex: 1 1 auto; min-height: 0; }
+.chat-drawer .stage-chat-composer { flex: 0 0 auto; }
+.stepper ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }

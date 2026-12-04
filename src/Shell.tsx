@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Check } from 'lucide-react';
 
-export type StepKey = 'understand' | 'context' | 'reflect' | 'plan' | 'team' | 'strategist';
+export type StepKey = 'understand' | 'context' | 'reflect' | 'plan' | 'team';
 
 export const steps: { key: StepKey; label: string; hint: string }[] = [
   { key: 'understand', label: 'Пойми', hint: 'Смыслы' },
@@ -9,7 +9,6 @@ export const steps: { key: StepKey; label: string; hint: string }[] = [
   { key: 'reflect', label: 'Переосмысли', hint: 'Вклад' },
   { key: 'plan', label: 'Действуй', hint: 'План' },
   { key: 'team', label: 'Объединяй', hint: 'Команда' },
-  { key: 'strategist', label: 'Стратег', hint: 'Диалог' },
 ];
 
 /** Roadmap-рейл пути: точки на одной линии, заливка до текущего шага
