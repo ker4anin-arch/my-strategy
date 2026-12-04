@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Send, Sparkles, X } from 'lucide-react';
 import type { StrategySection } from './StrategyEvidence';
 
@@ -19,10 +19,19 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
   role: string;
   focus: string;
   messages: ChatMessage[];
-  setMessages: (messages: ChatMessage[]) => void;
+  setMessages: (updater: ChatMessage[] | ((previous: ChatMessage[]) => ChatMessage[])) => void;
   initial?: string;
   onClose: () => void;
 }) {
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   const [input, setInput] = useState(initial ?? '');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -33,7 +42,7 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
     const userMessage: ChatMessage = { id: newId(), role: 'user', text: question };
     const history = messages.slice(-4).map(message => (message.role === 'user' ? 'Вопрос: ' : 'Ответ: ') + message.text).join('\n');
     const nextMessages = [...messages, userMessage];
-    setMessages(nextMessages);
+    setMessages(previous => [...previous, userMessage]);
     setInput('');
     setError('');
     setPending(true);
@@ -59,7 +68,7 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Не удалось получить ответ.');
       const answer = (result.sections as StrategySection[]).map(section => section.text).join('\n\n');
-      setMessages([...nextMessages, { id: newId(), role: 'assistant', text: answer }]);
+      setMessages(previous => [...previous, { id: newId(), role: 'assistant', text: answer }]);
     } catch (failure) {
       setError(failure instanceof Error && !/fetch|network/i.test(failure.message) ? failure.message : 'Не удалось связаться с сервером. Проверь соединение и повтори.');
     } finally {

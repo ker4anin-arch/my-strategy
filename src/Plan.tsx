@@ -177,6 +177,7 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
           })}
         </div>}
 
+    {steps.length > 0 && planFor !== signature && <p className="plan-stale">Входные данные изменились — план требует обновления и уже собирается заново.</p>}
     {error && <p className="plan-error" role="alert">{error}</p>}
 
     <div className="actions">

@@ -1275,3 +1275,19 @@ html:has(.landing) { overflow-x: hidden; overflow-y: auto; }
   .stage-body > .actions .action { flex: 1 1 100%; justify-content: center; }
   .chat-drawer { width: 100%; }
 }
+
+
+/* hidden должен побеждать display:flex; панели библиотеки/админки скроллятся. */
+[hidden] { display: none !important; }
+.account-panel { max-height: 92vh; overflow-y: auto; }
+.account-library { max-height: 92vh; overflow-y: auto; }
+
+
+/* Мобильная панель действий: горизонтальная прокрутка, FAB выше неё. */
+.plan-stale { margin: 4px 0 6px; font-size: 11.5px; color: #7a5a1e; }
+@media (max-width: 760px) {
+  .stage-body > .actions { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 8px 10px; }
+  .stage-body > .actions .action { flex: 0 0 auto; }
+  .chat-fab { bottom: 86px; right: 12px; }
+  .account-library, .account-panel { width: 94vw; max-height: 88vh; overflow-y: auto; }
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, CodeXml, FileText, Layers, List, Megaphone, Send, Sparkles, Sprout, Target, TrendingUp, Triangle, UserRound, UsersRound, Zap } from 'lucide-react';
 import { changes, example, opportunities, risks, steps, strategy } from './content';
 import { Strategist } from './Strategist';
-import type { StrategySection } from './StrategyEvidence';
+import { evidenceLines, type StrategySection } from './StrategyEvidence';
 import { ContextUploads } from './ContextUploads';
 import { Action, Artwork, Checks, Heading, IconTile, InfoRows } from './ui';
 
@@ -345,6 +345,10 @@ export function Prism({ prompt, update, role, focus, show, save, saveAnswer, sig
     advice.push({ icon: Target, title: 'Сверить роль с приоритетами', text: role.trim().slice(0, 180) });
   }
 
+  const savedLines = answer.length
+    ? answer.flatMap(section => [section.title + '\n' + section.text, ...evidenceLines(section.citations)])
+    : advice.map(item => item.title);
+
   return <>
     <div className="prism-intro">
       <Heading badge={<><Sparkles /> AI Стратег</>} accent="Стратегическая призма" description="Посмотри на свои задачи, заметки и автопротоколы через призму стратегии — и получи рекомендации от AI Стратега." />
@@ -401,10 +405,11 @@ export function Prism({ prompt, update, role, focus, show, save, saveAnswer, sig
       </section>
     </div>
     <div className="actions">
-      {advice.length > 0 && <>
-        <Action icon={CircleCheck} onClick={() => save('Задачи', advice.map(item => item.title))}>Создать задачи</Action>
-        <Action secondary icon={FileText} onClick={() => save('Заметки', [prompt, ...advice.map(item => item.title)].filter(Boolean))}>Сохранить в Заметки</Action>
-        <Action secondary icon={Zap} onClick={() => save('Поток', advice.map(item => item.title))}>Открыть в Потоке</Action>
+      {(answer.length > 0 || advice.length > 0) && <>
+        <Action icon={CircleCheck} onClick={() => save('Задачи', savedLines)}>Создать задачи</Action>
+        <Action secondary icon={FileText} onClick={() => save('Заметки', answer.length ? [prompt, ...savedLines].filter(Boolean) : [prompt, ...advice.map(item => item.title)].filter(Boolean))}>Сохранить в Заметки</Action>
+        <Action secondary icon={Zap} onClick={() => save('Поток', savedLines)}>Открыть в Потоке</Action>
+        <Action secondary onClick={() => show('Что сохраним', savedLines)}>Показать, что сохраним</Action>
       </>}
     </div>
   </>;
@@ -419,12 +424,23 @@ export function Team({ selected, toggle, save, share, finish, plan }: {
   share: (lines: string[]) => void; finish: () => void;
   plan: { days: number; detail: string; title: string }[];
 }) {
-  const initiative = [
-    'Цель: увеличить использование AI-практик в продуктовых командах',
-    'Направления: обмен практиками, поддержка команд, готовые инструменты и материалы',
-    'Ближайшие шаги: сформировать рабочую группу, согласовать план, запустить пилот',
-    'Участники: ' + (selected.join(', ') || 'пока не выбраны'),
-  ];
+  const planActions = plan.map(step => {
+    const action = /Действие:\s*(.+)/i.exec(step.detail)?.[1] ?? step.title;
+    return step.days + ' дней: ' + action.slice(0, 120);
+  });
+  const initiative = planActions.length
+    ? [
+      'Цель: ' + planActions[0],
+      'Следующие шаги: ' + planActions.slice(1).join('; '),
+      'Участники: ' + (selected.join(', ') || 'пока не выбраны'),
+      'Источник: план со шага 4, роль со шага 2',
+    ]
+    : [
+      'Цель: увеличить использование AI-практик в продуктовых командах',
+      'Направления: обмен практиками, поддержка команд, готовые инструменты и материалы',
+      'Ближайшие шаги: сформировать рабочую группу, согласовать план, запустить пилот',
+      'Участники: ' + (selected.join(', ') || 'пока не выбраны'),
+    ];
   return <>
     <Heading badge="Шаг 5 из 5" accent="Объединяй и реализуй" end="вместе" description="Собери коллег вокруг общей инициативы, чтобы вместе превратить идеи в результат." />
     {plan.length > 0 && <section className="panel team-plan-summary">
