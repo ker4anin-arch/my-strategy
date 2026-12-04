@@ -89,7 +89,7 @@ const directionIcons = [Zap, TrendingUp, Layers];
 
 function parseEntries(text: string): ReflectEntry[] {
   const lines = text.split(/\n+/)
-    .map(line => line.replace(/^[\s•\-–—*\d.)]+/, '').trim())
+    .map(line => line.replace(/^[\s•\-–—*\d.)]+/, "").trim())
     .filter(line => line.length > 12);
   const entries: ReflectEntry[] = [];
   for (const line of lines) {
@@ -98,11 +98,28 @@ function parseEntries(text: string): ReflectEntry[] {
       entries.push({ title: split[1].trim(), text: split[2].trim() });
     } else {
       const sentence = line.split(/(?<=[.!?])\s+/)[0] ?? line;
-      entries.push({ title: sentence.slice(0, 80), text: line.length > sentence.length ? line.slice(sentence.length).trim() : '' });
+      entries.push({ title: sentence.slice(0, 80), text: line.length > sentence.length ? line.slice(sentence.length).trim() : "" });
     }
     if (entries.length === 3) break;
   }
-  return entries;
+  const key = (value: string) => value.toLowerCase().replace(/\s+/g, " ").slice(0, 40);
+  if (entries.length < 3) {
+    for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+      const clean = sentence.trim();
+      if (clean.length < 20) continue;
+      const candidate = key(clean);
+      if (entries.some(entry => key(entry.title).includes(candidate) || candidate.includes(key(entry.title)))) continue;
+      entries.push({ title: clean.slice(0, 80), text: "" });
+      if (entries.length === 3) break;
+    }
+  }
+  const unique: ReflectEntry[] = [];
+  for (const entry of entries) {
+    const candidate = key(entry.title);
+    if (unique.some(item => key(item.title).includes(candidate) || candidate.includes(key(item.title)))) continue;
+    unique.push(entry);
+  }
+  return unique.slice(0, 3);
 }
 
 function parseDirections(text: string): { title: string; items: string[] }[] {
@@ -147,7 +164,7 @@ export function Reflect({ prism, next, role, signedIn, data, setData }: {
       headers: { 'Content-Type': 'application/json', 'X-Strategy-Client': 'workspace' },
       body: JSON.stringify({
         stage: 'reflect',
-        text: 'По описанию роли из контекста: где её вклад станет заметнее, какие есть стоперы и три направления — начать, продолжить, сократить.',
+        text: 'По описанию роли из контекста: где её вклад станет заметнее, какие есть стоперы и три направления — начать, продолжить, сократить. Сделай акцент на ' + ['людях и сообществах', 'процессах и инструментах', 'содержании и знаниях'][Math.floor(Math.random() * 3)] + '. Выбери менее очевидный, но обоснованный угол и не повторяй шаблонные формулировки.',
         context: role,
       }),
     })
@@ -195,6 +212,16 @@ export function Reflect({ prism, next, role, signedIn, data, setData }: {
     ? previous.filter(item => item !== index)
     : [...previous, index]);
 
+  if (loading) {
+    return <>
+      <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Собираю блоки по твоему описанию роли со шага 2 и по фрагментам Стратегии 2029." />
+      <section className="panel reflect-loading" aria-live="polite">
+        <p className="aurora-text">Собираю вывод по твоей роли</p>
+        <p className="reflect-loading-hint">Читаю описание со шага 2 и фрагменты Стратегии 2029. Обычно 20–40 секунд.</p>
+        <div className="loading-rows" aria-hidden="true"><i /><i /><i /></div>
+      </section>
+    </>;
+  }
   return <>
     <Heading badge="Шаг 3 из 5" accent="Переосмысли" end="свою деятельность" description="Всё на этом шаге собрано по твоему описанию роли со шага 2 и по фрагментам Стратегии 2029." />
     {error && <p className="reflect-status" role="status">

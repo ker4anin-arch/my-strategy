@@ -1148,3 +1148,29 @@ html:has(.landing) { overflow-x: hidden; overflow-y: auto; }
 .thread-input { display: flex; gap: 8px; }
 .thread-input input { flex: 1; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 12px; background: #fff; }
 .thread-input .action { min-height: 36px; font-size: 12px; }
+
+/* Красивый текст ожидания на шаге 3: aurora-градиент + скелетные строки. */
+.aurora-text {
+  margin: 0 0 6px;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  background: linear-gradient(90deg, #21A038 0%, #A3CD39 22%, #F2E913 40%, #0FA8E0 66%, #0291EB 84%, #21A038 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: aurora-shift 3.2s linear infinite;
+}
+@keyframes aurora-shift { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+.reflect-loading-hint { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+.loading-rows { display: grid; gap: 8px; }
+.loading-rows i { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #eef3ef 0%, #dff0e4 40%, #eef3ef 80%); background-size: 200% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+.loading-rows i:nth-child(2) { width: 82%; }
+.loading-rows i:nth-child(3) { width: 64%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .aurora-text, .loading-rows i { animation: none; } }
+
+/* Пока идёт разбор — панель по центру рабочей области. */
+.reflect-stage .stage-body:has(.reflect-loading) { justify-content: center; }
+.reflect-loading { max-width: 760px; margin: 0 auto; }
