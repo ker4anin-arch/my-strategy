@@ -102,7 +102,7 @@ export function WorkspaceGate({ children }: { children: (user: Account | null) =
     {error && <p role="alert" className="account-error">{error}</p>}
     {panel === 'admin' && <AccountAdmin onClose={() => setPanel(null)} />}
     {panel === 'artifacts' && <ArtifactLibrary onClose={() => setPanel(null)} />}
-    <div hidden={panel !== null} key={session.user?.id ?? 'demo'}>{children(session.user)}</div>
+    <div className="app-body" hidden={panel !== null} key={session.user?.id ?? 'demo'}>{children(session.user)}</div>
   </>;
 }
 

@@ -752,3 +752,178 @@ body { overflow: hidden; }
 .plan.is-empty { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; }
 .plan.is-empty > * { flex: 0 0 auto; max-width: 46ch; }
 .plan.is-empty .actions { margin-top: 4px; }
+
+/* ================= Шаг 2: подсказка-раскрывашка ================= */
+.context-hint { display: block; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 10px 12px; border-radius: 14px; }
+.context-hint summary { font-size: 12px; font-weight: 600; color: #155e39; cursor: pointer; list-style-position: inside; }
+.context-hint summary::marker { color: var(--green); }
+.context-hint ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; color: #3d5c51; display: grid; gap: 3px; list-style: disc; }
+.context-hint ul li { padding-left: 2px; }
+
+/* ================= Шаг 4: план на 90 дней ================= */
+.plan-head { margin-bottom: 10px; }
+.plan-step { display: inline-block; font-size: 11px; font-weight: 600; color: var(--green-dk); background: #EAF6EE; border: 1px solid #cfe8d8; border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
+.plan-head h1 { font-size: clamp(22px, 2vw, 27px); line-height: 1.15; letter-spacing: -.02em; }
+.plan-lead { margin-top: 5px; font-size: 13px; color: var(--muted); max-width: 96ch; }
+.plan-materials { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+.plan-materials-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #7b8b97; margin-right: 2px; }
+.plan-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.plan-col { display: flex; flex-direction: column; gap: 10px; min-height: 300px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid #ffffffb0; box-shadow: var(--shadow); min-width: 0; }
+.plan-col-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.plan-col-head h2 { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.plan-col-head h2 svg { color: var(--green); }
+.plan-col-head span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #7b8b97; white-space: nowrap; }
+.plan-field span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #7b8b97; margin-bottom: 3px; }
+.plan-field p { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.plan-field p.is-muted { color: #93a3ad; }
+.plan-col-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.plan-blank { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.plan-blank i { display: block; height: 8px; border-radius: 6px; background: repeating-linear-gradient(90deg, #e6ece7 0 12px, transparent 12px 20px); }
+.plan-blank i:nth-child(2) { width: 80%; }
+.plan-blank i:nth-child(3) { width: 62%; }
+.plan-blank p { font-size: 12px; color: #93a3ad; }
+.plan-error { font-size: 12px; color: #b3261e; margin-top: 8px; }
+.plan-pending { font-size: 12px; color: var(--muted); }
+.plan-nocontext h2 { font-size: 15px; margin-bottom: 6px; }
+.plan-nocontext p { font-size: 13px; color: var(--muted); margin-bottom: 10px; max-width: 70ch; }
+
+/* ================= Каркас без обрезки шапки =================
+   Раньше высота рабочей области считалась формулой и при высоком степпере
+   шапка уезжала вверх. Теперь #root — flex-колонка: шапка своя высота,
+   рабочая область забирает остаток, скролл только внутри неё. */
+#root { height: 100%; display: flex; flex-direction: column; }
+.site-header { flex: 0 0 auto; }
+.account-error, .account-toast { flex: 0 0 auto; }
+.workspace { flex: 1 1 auto; height: auto; min-height: 0; }
+
+/* Шаг 2: поле и подсказка компактнее — экран влезает без скролла. */
+.context-form textarea, .context-form .context-input { height: 148px; min-height: 148px; }
+.context-hint { margin-top: 8px; padding: 8px 10px; }
+.context-hint ul { margin-top: 4px; font-size: 12px; gap: 2px; }
+.context-form { padding: 12px 14px; }
+
+/* ================= Оболочка: без скролла страницы, компактный верх ================= */
+html, body, #root { height: 100%; overflow: hidden; }
+body { overflow: hidden; }
+
+.site-header { padding: 8px var(--gutter) 4px; align-items: center; }
+.site-header .brand strong { font-size: 17px; }
+.site-header .sber { font-size: 15px; }
+.strategy-link { font-size: 12px; padding: 6px 10px; }
+
+.stepper { margin: 2px auto 10px; }
+.stepper-node { width: 26px; height: 26px; font-size: 11px; }
+.stepper-label { font-size: 11px; }
+.stepper-hint { font-size: 9px; }
+.stepper button { padding: 2px 8px; gap: 2px; }
+.stepper-beam { top: 17px; }
+
+/* Нижняя панель действий: белая, с тонкой границей и тенью — не «градиентная полоса». */
+.stage-body > .actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: #fff;
+  box-shadow: 0 -10px 24px rgba(16, 19, 20, .06);
+}
+.stage-body > .actions .action { min-height: 40px; font-size: 13px; padding: 0 16px; }
+.stage-body > .actions .action + .action { margin-left: 0; }
+
+/* Рабочая область — flex-колонка (перекрывает display:block из блока степпера). */
+.workspace { display: flex; flex-direction: column; }
+.stage { flex: 1 1 auto; min-height: 0; }
+
+/* Шаг 3 и призма: подрезаем вертикаль до 766 px доступной высоты. */
+.reflect-stage .heading { margin-bottom: 8px; }
+.reflect-stage .heading p { font-size: 12px; }
+.reflect-stage .info-rows article { padding: 6px 0; }
+.reflect-stage .info-rows p { font-size: 12px; line-height: 1.35; }
+.reflect-stage .changes { padding: 12px 14px; }
+.reflect-stage .changes .mini { padding: 8px 10px; }
+.reflect-stage .reflect-hint { margin: 2px 0 6px; }
+.prism-stage .prompt-box textarea { height: 56px; }
+.prism-stage .data-row, .prism-stage .disclosure summary { min-height: 26px; }
+.prism-stage .prism-grid > section { padding: 5px 10px; }
+.prism-stage .prism-intro .heading p { font-size: 12px; }
+
+/* Обёртка приложения: колонка на всю высоту, рабочая область забирает остаток. */
+#root { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.app-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.app-body > .site-header { flex: 0 0 auto; }
+.app-body > .workspace { flex: 1 1 auto; min-height: 0; }
+.app-body > .account-error { flex: 0 0 auto; }
+
+/* ================= Компактный верх: больше места контенту ================= */
+.account-bar { min-height: 36px; padding: 2px var(--gutter); }
+.account-bar button { padding: 4px 10px; font-size: 12px; }
+.site-header { height: 64px; padding: 6px var(--gutter); }
+.site-header .brand strong { font-size: 15px; }
+.site-header .sber { font-size: 13px; }
+.site-header .sber-mark { width: 20px; }
+.strategy-link { font-size: 11px; padding: 5px 9px; }
+
+.stepper { margin: 0 auto 6px; }
+.stepper-node { width: 22px; height: 22px; font-size: 10px; border-width: 1.2px; }
+.stepper-label { font-size: 10px; }
+.stepper-hint { display: none; }
+.stepper button { padding: 2px 6px; gap: 1px; }
+.stepper-beam { top: 15px; }
+
+.workspace { padding: 2px var(--gutter) 0; }
+
+/* Шаг 3 и призма: финальная подгонка под 759 px. */
+.reflect-stage .info-rows article { padding: 5px 0; gap: 10px; }
+.reflect-stage .info-rows h3 { font-size: 12.5px; }
+.reflect-stage .info-rows p { font-size: 11.5px; }
+.reflect-stage .changes { padding: 10px 12px; }
+.reflect-stage .changes .mini { padding: 7px 9px; }
+.reflect-stage .checks li { font-size: 12px; gap: 6px; }
+.prism-stage .prompt-box textarea { height: 44px; }
+.prism-stage .data-row, .prism-stage .disclosure summary { min-height: 24px; font-size: 11.5px; }
+.prism-stage .prism-grid > section { padding: 4px 10px; }
+.prism-stage .harness { margin-top: 4px; }
+.prism-stage .harness h3 { font-size: 10px; }
+
+/* Шапка: снять min-height 88 px, иначе она не сжимается. */
+.site-header { min-height: 0; height: 58px; padding: 4px var(--gutter); }
+.reflect-stage .changes { padding: 8px 10px; }
+.reflect-stage .changes .mini { padding: 6px 8px; }
+.reflect-stage .checks li { font-size: 11.5px; }
+.prism-stage .prompt-box textarea { height: 34px; }
+.prism-stage .data-row, .prism-stage .disclosure summary { min-height: 22px; font-size: 11px; }
+.prism-stage .prism-grid > section { padding: 3px 9px; }
+
+/* Призма: убираем служебный заголовок и поджимаем строки, чтобы влезла без скролла. */
+.prism-stage .harness h3 { display: none; }
+.prism-stage .data-row, .prism-stage .disclosure summary { min-height: 20px; }
+.prism-stage .prism-grid > section { padding: 2px 9px; }
+.prism-stage .prism-grid h2 { font-size: 13px; margin-bottom: 4px; }
+.prism-stage .prism-intro { margin-bottom: 2px; }
+.prism-stage .stage-body { gap: 6px; }
+.prism-stage .prism-grid { gap: 6px; }
+.platform-stage .prism-grid h2 {}
+.prism-stage .data-row, .prism-stage .disclosure summary { min-height: 18px; }
+.prism-stage .prism-grid > section { padding: 2px 8px; }
+.prism-stage .stage-body { gap: 4px; }
+.prism-stage .prism-intro .heading h1 { font-size: 20px; }
+.prism-stage .prism-intro .heading p { display: none; }
+.prism-stage .prism-intro .badge { margin-bottom: 2px; }
+
+/* План: компактные поля и три кнопки в нижней панели. */
+.plan-regen { margin-left: auto; }
+.plan-field p { font-size: 12px; line-height: 1.4; }
+.plan-field span { font-size: 9.5px; margin-bottom: 2px; }
+.plan-col { min-height: 280px; padding: 10px 12px; gap: 8px; }
+.plan-board { gap: 8px; }
+.plan-col-head { padding-bottom: 6px; }
+.plan-lead { font-size: 12px; }
+.plan-materials { padding: 6px 8px; margin-bottom: 8px; }
