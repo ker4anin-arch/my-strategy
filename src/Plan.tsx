@@ -17,7 +17,7 @@ function planFields(text: string) {
   return { action: grab('Действие'), work: grab('Моя работа'), metric: grab('Метрика'), basis: grab('Опора') };
 }
 
-export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps, setSteps, generated, setGenerated }: {
+export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps, setSteps, generated, setGenerated, planFor, setPlanFor }: {
   signedIn: boolean;
   role: string;
   focus: string;
@@ -30,6 +30,8 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
   setSteps: (steps: PlanStep[]) => void;
   generated: boolean;
   setGenerated: (value: boolean) => void;
+  planFor: string;
+  setPlanFor: (value: string) => void;
 }) {
   const [documents, setDocuments] = useState<ContextDocument[]>();
   const [pending, setPending] = useState(false);
@@ -86,10 +88,12 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
           citations: section.citations,
         })));
         setGenerated(true);
+        setPlanFor(role.trim() + '|' + focus);
         return;
       }
       setSteps(draftFromContext(documents));
       setGenerated(false);
+      setPlanFor(role.trim() + '|' + focus);
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Не удалось сформировать план.');
     } finally {
@@ -98,6 +102,14 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
     }
   }
 
+  useEffect(() => {
+    if (!documents || !canGenerate) return;
+    const current = role.trim() + '|' + focus;
+    if (planFor === current && steps.length) return;
+    setSteps([]);
+    setGenerated(false);
+    void generate();
+  }, [documents]);
   const entries = steps.flatMap(step => [
     step.days + ' дней · ' + step.detail + (step.source ? '\nФайл: ' + step.source : ''),
     ...evidenceLines(step.citations ?? []),

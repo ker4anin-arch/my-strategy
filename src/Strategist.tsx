@@ -127,17 +127,25 @@ export function Strategist({ role, prompt, save, onAnswer }: {
         <p className="thread-question">{turn.question}</p>
         <p className="thread-answer">{turn.answer}</p>
       </div>)}
-      <div className="thread-input">
-        <input
-          value={followUp}
-          onChange={event => setFollowUp(event.target.value)}
-          onKeyDown={event => { if (event.key === 'Enter') void sendFollowUp(); }}
-          placeholder="Уточни: что сделать первым шагом?"
-          aria-label="Уточняющий вопрос к AI Стратегу"
-        />
-        <button type="button" className="action secondary" disabled={!followUp.trim() || followPending} onClick={() => void sendFollowUp()}>
-          {followPending ? 'Спрашиваю…' : 'Спросить'}
-        </button>
+      <div className="thread-composer">
+        <label className="thread-composer-label" htmlFor="thread-question">Уточнить у AI Стратега</label>
+        <div className="thread-composer-row">
+          <textarea
+            id="thread-question"
+            rows={2}
+            value={followUp}
+            onChange={event => setFollowUp(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendFollowUp(); } }}
+            placeholder="Например: с чего начать на этой неделе и как измерить результат?"
+          />
+          <button type="button" className="action" disabled={!followUp.trim() || followPending} onClick={() => void sendFollowUp()}>
+            {followPending ? 'Спрашиваю…' : 'Спросить'}
+          </button>
+        </div>
+        <div className="thread-samples">
+          {['С чего начать на этой неделе?', 'Как измерить результат?', 'Какие главные риски?'].map(sample =>
+            <button type="button" key={sample} className="chip" onClick={() => setFollowUp(sample)}>{sample}</button>)}
+        </div>
       </div>
     </div>}
   </div>;

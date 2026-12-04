@@ -1178,3 +1178,43 @@ html:has(.landing) { overflow-x: hidden; overflow-y: auto; }
 /* Загрузка: заголовок на месте, центрируется только панель. */
 .reflect-stage .stage-body:has(.reflect-loading) { justify-content: flex-start; }
 .reflect-loading { margin: auto; max-width: 760px; }
+
+/* ================= Призма: рабочая сетка без «поехавшей» вёрстки ================= */
+.prism-stage .stage-body { justify-content: flex-start; gap: 10px; }
+.prism-intro { display: block; margin: 0 0 10px; }
+.prism-intro .badge { display: inline-flex; margin: 0 0 6px; }
+.prism-intro .heading { margin: 0; }
+.prism-intro .heading h1 { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.15; margin: 0 0 4px; }
+.prism-intro .heading p { display: block; font-size: 12px; line-height: 1.45; color: var(--muted); margin: 0; max-width: 92ch; }
+.prism-intro .artwork { display: none; }
+
+.prism-stage .prism-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.prism-grid > section { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 12px 14px; }
+.prism-grid > section > h2 { position: sticky; top: -12px; margin: -12px -14px 8px; padding: 12px 14px 6px; background: inherit; z-index: 2; }
+.prism-stage .stage-body > .actions { margin-top: 0; }
+
+/* Диалог после ответа: полноценный композер с подписью, подсказкой и быстрыми вопросами. */
+.thread-composer { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.thread-composer-label { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #7b8b97; }
+.thread-composer-row { display: flex; align-items: flex-end; gap: 8px; }
+.thread-composer-row textarea { flex: 1; min-height: 72px; resize: vertical; padding: 10px 12px; font: inherit; font-size: 13px; line-height: 1.45; color: var(--ink); background: #FBFDFB; border: 1px solid var(--line); border-radius: 12px; }
+.thread-composer-row textarea:focus { outline: 2px solid rgba(33, 160, 56, .35); outline-offset: 1px; border-color: var(--green); }
+.thread-composer-row .action { min-height: 44px; }
+.thread-samples { display: flex; flex-wrap: wrap; gap: 6px; }
+.thread-samples .chip { cursor: pointer; background: #F1F8F3; }
+.thread-samples .chip:hover { background: #E4F2E8; }
+
+/* Шаг 6: диалог со стратегом. */
+.stepper ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.chat { display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
+.chat-head { margin-bottom: 2px; }
+.chat-head h1 { font-size: clamp(20px, 1.9vw, 26px); margin: 4px 0; }
+.chat-empty { padding: 18px; }
+.chat-empty-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+.chat-empty-hint { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; max-width: 70ch; }
+.chat-thread { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; padding-right: 4px; }
+.chat-bubble { max-width: 78%; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.5; white-space: pre-line; }
+.chat-bubble.is-user { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 4px; }
+.chat-bubble.is-bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.chat-bubble.is-pending { color: var(--muted); font-style: italic; }
+.stage-chat-composer { margin-top: auto; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 8px; }
