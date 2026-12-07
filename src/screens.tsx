@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, CodeXml, FileText, Layers, List, Megaphone, Send, Sparkles, Sprout, Target, TrendingUp, Triangle, UserRound, UsersRound, Zap } from 'lucide-react';
 import { changes, example, opportunities, risks, steps, strategy } from './content';
 import { Strategist } from './Strategist';
-import { evidenceLines, type StrategySection } from './StrategyEvidence';
+import { type StrategySection } from './StrategyEvidence';
+import { sectionLines } from './artifactText';
+import { parseReflect, type ReflectData } from './reflection';
+export type { ReflectEntry, ReflectData } from './reflection';
 import { ContextUploads } from './ContextUploads';
 import { Action, Artwork, Checks, Heading, IconTile, InfoRows } from './ui';
 
@@ -80,52 +83,9 @@ const generalOpportunities = [
   { icon: Layers, title: 'Найди смежную команду', text: 'Проверь, есть ли похожая задача у коллег, и договорись об общем результате.' },
 ];
 
-export type ReflectEntry = { title: string; text: string };
-export type ReflectData = { opportunities: ReflectEntry[]; risks: ReflectEntry[]; directions: { title: string; items: string[] }[] };
-
 const entryIcons = [TrendingUp, Sparkles, Layers];
 const riskIcons = [Triangle, CircleAlert, Sprout];
 const directionIcons = [Zap, TrendingUp, Layers];
-
-function parseEntries(text: string): ReflectEntry[] {
-  const lines = text.split(/\n+/)
-    .map(line => line.replace(/^[\s•\-–—*\d.)]+/, "").trim())
-    .filter(line => line.length > 12);
-  const shaped: ReflectEntry[] = [];
-  for (const line of lines) {
-    const split = /^([^:—–]{3,80})[:—–]\s*(.+)$/.exec(line);
-    if (split) shaped.push({ title: split[1].trim(), text: split[2].trim() });
-  }
-  if (shaped.length >= 2) return shaped.slice(0, 3);
-  const sentences = text.split(/(?<=[.!?])\s+/)
-    .map(sentence => sentence.trim())
-    .filter(sentence => sentence.length > 15);
-  const entries: ReflectEntry[] = [];
-  for (let index = 0; index < sentences.length && entries.length < 3; index += 2) {
-    const title = sentences[index].replace(/[.!?]+$/, "");
-    entries.push({ title: title.slice(0, 90), text: sentences[index + 1] ?? "" });
-  }
-  return entries;
-}
-
-function parseDirections(text: string): { title: string; items: string[] }[] {
-  const found: { title: string; items: string[] }[] = [];
-  for (const label of ['Начать', 'Продолжить', 'Сократить']) {
-    const match = new RegExp(label + '\\s*:\\s*(.+)', 'i').exec(text);
-    if (!match) continue;
-    const parts = match[1].split(/[;•]/).map(part => part.trim()).filter(Boolean).slice(0, 2);
-    if (parts.length) found.push({ title: label, items: parts });
-  }
-  return found;
-}
-
-function parseReflect(sections: { text: string }[]): ReflectData {
-  return {
-    opportunities: parseEntries(sections[0]?.text ?? ''),
-    risks: parseEntries(sections[1]?.text ?? ''),
-    directions: parseDirections(sections[2]?.text ?? ''),
-  };
-}
 
 export function Reflect({ prism, next, role, signedIn, data, setData, cacheKey, setCacheKey }: {
   prism: () => void;
@@ -299,7 +259,7 @@ function readLocalArtifacts(): SavedArtifact[] {
 export function Prism({ prompt, update, role, focus, show, save, saveAnswer, signedIn, openPlan, editContext }: {
   prompt: string; update: (value: string) => void; role: string; signedIn: boolean; openPlan: () => void; saveAnswer: (lines: string[]) => void;
   focus: string;
-  show: (title: string, lines: string[]) => void; save: (kind: string, lines: string[]) => void; editContext: () => void;
+  show: (title: string, lines: string[]) => void; save: (kind: string, lines: string[], source?: 'example' | 'generated' | 'context') => void; editContext: () => void;
 }) {
   const [saved, setSaved] = useState<SavedArtifact[] | null>(null);
   const [files, setFiles] = useState<ContextFile[]>([]);
@@ -346,7 +306,7 @@ export function Prism({ prompt, update, role, focus, show, save, saveAnswer, sig
   }
 
   const savedLines = answer.length
-    ? answer.flatMap(section => [section.title + '\n' + section.text, ...evidenceLines(section.citations)])
+    ? sectionLines(answer)
     : advice.map(item => item.title);
 
   return <>
@@ -406,9 +366,9 @@ export function Prism({ prompt, update, role, focus, show, save, saveAnswer, sig
     </div>
     <div className="actions">
       {(answer.length > 0 || advice.length > 0) && <>
-        <Action icon={CircleCheck} onClick={() => save('Задачи', savedLines)}>Создать задачи</Action>
-        <Action secondary icon={FileText} onClick={() => save('Заметки', answer.length ? [prompt, ...savedLines].filter(Boolean) : [prompt, ...advice.map(item => item.title)].filter(Boolean))}>Сохранить в Заметки</Action>
-        <Action secondary icon={Zap} onClick={() => save('Поток', savedLines)}>Открыть в Потоке</Action>
+        <Action icon={CircleCheck} onClick={() => save('Задачи', savedLines, answer.length ? 'generated' : 'example')}>Создать задачи</Action>
+        <Action secondary icon={FileText} onClick={() => save('Заметки', answer.length ? savedLines : [prompt, ...advice.map(item => item.title)].filter(Boolean), answer.length ? 'generated' : 'example')}>Сохранить в Заметки</Action>
+        <Action secondary icon={Zap} onClick={() => save('Поток', savedLines, answer.length ? 'generated' : 'example')}>Открыть в Потоке</Action>
         <Action secondary onClick={() => show('Что сохраним', savedLines)}>Показать, что сохраним</Action>
       </>}
     </div>

@@ -1,8 +1,9 @@
 import { useRef } from 'react';
+import { planLines } from './artifactText';
 import { X } from 'lucide-react';
 import MorphCard from './MorphCard';
 import { planDays, planFields, type PlanStep } from './planFromContext';
-import { StrategyEvidence, evidenceLines } from './StrategyEvidence';
+import { StrategyEvidence } from './StrategyEvidence';
 
 const labels = ['Первый шаг', 'Расширение', 'Устойчивый результат'];
 const artwork = planDays.map((days, index) => ({
@@ -30,7 +31,7 @@ export function PlanCard({ days, step, loading, failed, save }: {
 
   const fields = planFields(step.detail);
   const action = fields.action || step.title;
-  const lines = [`${days} дней · ${step.detail}`, ...(step.source ? [`Файл: ${step.source}`] : []), ...evidenceLines(step.citations ?? [])];
+  const lines = planLines([step]);
   return <article className="plan-task-card" data-state="ready" aria-label={`План на ${days} дней`}>
     <MorphCard className="plan-morph-card" width="100%" height="var(--plan-card-height)" fontHref={null}
       title={`${days} дней`} author={labels[index]} synopsis={action}

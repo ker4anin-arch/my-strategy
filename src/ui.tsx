@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, Sprout, type LucideIcon } from 'lucide-react';
 
 export function Action({ children, onClick, secondary = false, icon: Icon, type = 'button', disabled = false }: {
@@ -39,7 +39,17 @@ export function InfoRows({ heading, items }: {
 }) {
   return <section className="panel info-rows"><h2>{heading}</h2>
     {items.map(({ icon, title, text }) => <article key={title}><IconTile icon={icon} />
-      <div><h3>{title}</h3><p>{text}</p></div>
+      <div><h3>{title}</h3><ExpandableText text={text} /></div>
     </article>)}
   </section>;
+}
+
+function ExpandableText({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const id = useId();
+  const expandable = text.length > 180;
+  return <>
+    <p id={id} className={'expandable-text' + (expandable && !expanded ? ' is-collapsed' : '')}>{text}</p>
+    {expandable && <button type="button" className="link-button expand-text" aria-controls={id} aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? 'Свернуть' : 'Развернуть'}</button>}
+  </>;
 }

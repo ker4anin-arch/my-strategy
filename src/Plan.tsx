@@ -5,8 +5,9 @@ import type { ContextDocument } from './contextFiles';
 import { draftFromContext, planDays, type PlanStep } from './planFromContext';
 import { Action } from './ui';
 import type { SavedArtifact } from './Workspace';
-import { evidenceLines, type StrategySection } from './StrategyEvidence';
+import { type StrategySection } from './StrategyEvidence';
 
+import { planLines } from './artifactText';
 import { PlanCard } from './PlanCard';
 
 export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps, setSteps, generated, setGenerated, planFor, setPlanFor }: {
@@ -111,11 +112,7 @@ export function Plan({ signedIn, role, focus, save, upload, next, discuss, steps
     return () => { request.current?.abort(); request.current = null; };
   }, [documents, signature]);
   const currentSteps = documents && planFor === signature && !pending ? steps : [];
-  const entries = currentSteps.flatMap(step => [
-    step.days + ' дней · ' + step.detail + (step.source ? '\nФайл: ' + step.source : ''),
-    ...evidenceLines(step.citations ?? []),
-  ]);
-  if (generated && documents?.length) entries.push('Файлы для плана: ' + documents.map(document => document.name).join(', '));
+  const entries = planLines(currentSteps);
   const source: SavedArtifact['source'] = generated ? 'generated' : 'context';
 
   return <>

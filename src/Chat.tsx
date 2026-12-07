@@ -35,17 +35,18 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
     const question = input.trim();
     if (!question || pending) return;
     const userMessage: ChatMessage = { id: newId(), role: 'user', text: question };
-    const history = messages.slice(-4).map(message => (message.role === 'user' ? 'Вопрос: ' : 'Ответ: ') + message.text).join('\n');
-    const nextMessages = [...messages, userMessage];
+    const history = messages.slice(-6).map(message => ({ role: message.role, content: message.text.slice(0, 1200) }));
     setMessages(previous => [...previous, userMessage]);
     setInput('');
     setError('');
     setPending(true);
     try {
       const body = JSON.stringify({
-        stage: 'prism',
-        text: (question + (history ? '\nКонтекст диалога:\n' + history : '')).slice(0, 5900),
-        context: (role + ' ' + focus).trim().slice(0, 5900),
+        stage: 'chat',
+        text: question.slice(0, 6000),
+        context: role.trim().slice(0, 5900),
+        focus: focus.slice(0, 2000),
+        history,
       });
       let response = await fetch('/api/strategist', {
         method: 'POST',
@@ -104,6 +105,7 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
         <textarea
           id="chat-question"
           rows={2}
+          maxLength={6000}
           value={input}
           onChange={event => setInput(event.target.value)}
           onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }}

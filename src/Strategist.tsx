@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Action } from './ui';
-import { evidenceLines, StrategyEvidence, type StrategySection } from './StrategyEvidence';
+import { StrategyEvidence, type StrategySection } from './StrategyEvidence';
+
+import { sectionLines } from './artifactText';
 
 type Turn = { question: string; answer: string };
 
@@ -120,7 +122,7 @@ export function Strategist({ role, prompt, save, onAnswer }: {
     {sections.length > 0 && <div className="strategist-answer" aria-live="polite">
       <h3>Черновик от AI Стратега</h3>
       {sections.map(section => <article key={section.title}><h4>{section.title}</h4><p>{section.text}</p><StrategyEvidence citations={section.citations} /></article>)}
-      <Action secondary onClick={() => save(sections.flatMap(section => [section.title + '\n' + section.text, ...evidenceLines(section.citations)]))}>Сохранить черновик</Action>
+      <Action secondary onClick={() => save(sectionLines(sections))}>Сохранить черновик</Action>
     </div>}
     {sections.length > 0 && <div className="strategist-thread">
       {thread.map((turn, index) => <div className="thread-turn" key={turn.question + index}>

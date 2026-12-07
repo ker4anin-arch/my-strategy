@@ -56,6 +56,16 @@ body { background: #f3f8f5; }
 .home-bottom { grid-template-columns: minmax(0,1.3fr) minmax(280px,.7fr); }
 .home .journey { min-width: 0; overflow: visible; }
 .account-panel, .account-library { flex-shrink: 1; min-height: 0; max-height: calc(100dvh - 80px); margin: 20px auto; background: var(--glass-strong); overflow-y: auto; }
+.account-screen { display: flex; align-items: safe center; justify-content: center; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 24px; }
+.account-screen .account-panel { flex: 0 0 auto; width: min(100%,430px); max-height: none; margin: auto; overflow: visible; }
+.account-screen .account-panel::before, .account-screen .account-panel::after { display: none; }
+.account-screen form, .account-screen input { min-width: 0; max-width: 100%; }
+.info-rows article > div { min-width: 0; }
+.info-rows .expandable-text { white-space: pre-line; overflow-wrap: anywhere; }
+.info-rows .expandable-text.is-collapsed { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.info-rows .expand-text { display: inline-block; margin-top: 6px; padding: 4px 0; min-height: 28px; font-size: 12px; }
+.evidence-disclosure { margin: 12px 0; font-size: 13px; color: #476453; }
+.evidence-disclosure > summary { cursor: pointer; padding: 6px 0; }
 .chat-drawer { position: fixed; inset: 0 0 0 auto; margin: 0 0 0 auto; width: min(560px,100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; color: var(--ink); background: #f5faf7; border: 0; border-left: 1px solid #d9e8de; box-shadow: -12px 0 40px #183a2520; padding: 20px; }
 .chat-drawer:not([open]) { display: none; }
 .chat-drawer::backdrop { background: rgba(18,43,31,.22); backdrop-filter: blur(4px); }
