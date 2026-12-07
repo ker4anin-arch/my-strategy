@@ -243,7 +243,7 @@ function App({ user }: { user: Account | null }) {
       <a className="brand" href="#" aria-label="Сбер, Моя стратегия — главная"><span className="sber"><span className="sber-mark"><Check /></span>СБЕР</span><strong>Моя стратегия</strong></a>
       <nav className="header-actions" aria-label="Помощник и источник стратегии">
         <a className="strategy-link" href={officialStrategy} target="_blank" rel="noreferrer" aria-label="Официальная Стратегия 2029"><span>Стратегия 2029</span><ArrowRight aria-hidden="true" /></a>
-        {route && !chatOpen && <button type="button" className="chat-launcher" onClick={() => setChatOpen(true)}><Sparkles aria-hidden="true" />AI Стратег</button>}
+        {!chatOpen && <button type="button" className="chat-launcher" onClick={() => setChatOpen(true)}><Sparkles aria-hidden="true" />AI Стратег</button>}
       </nav>
 
     </header>
