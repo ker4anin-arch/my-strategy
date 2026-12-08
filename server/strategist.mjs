@@ -487,13 +487,18 @@ export function createStrategist({ credentials, scope, model, provider = 'gigach
       const social = isSocialQuestion(input.text);
       let issue = '';
       let evidenceIssue = false;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < 3; attempt++) {
         const retryMessages = messages.map((message, index) => index === 0 && issue ? { ...message, content: message.content + '\nПредыдущий ответ отклонён: ' + issue + ' Верни исправленный JSON. Для обычного разговора не нужны цитаты; для фактов о стратегии нужны дословные цитаты из фрагментов.' } : message);
         const reply = await send(retryMessages);
         if (reply.truncated || !reply.result) { issue = 'Нужен завершённый JSON без обрыва.'; continue; }
         try { return verifyConversation(reply.result, knowledge, passages, social); } catch (failure) { issue = failure.message; evidenceIssue = !social && reply.result.basis === 'strategy'; }
       }
-      throw evidenceIssue ? unverifiedEvidence() : invalid(502, 'Не удалось получить завершённый ответ. Повтори отправку — сообщение осталось в поле ввода.');
+      // Диалог не должен обрываться из-за цитат: если модель так и не смогла подтвердить
+      // утверждение о стратегии, отвечаем честно и по делу.
+      if (evidenceIssue) {
+        return [{ title: 'Ответ', text: 'В переданных фрагментах Стратегии нет дословного подтверждения по этому запросу. Уточни, что именно нужно: содержание стратегии или твои действия в роли, — и я отвечу по существу.', citations: [] }];
+      }
+      throw invalid(502, 'Не удалось получить завершённый ответ. Повтори отправку — сообщение осталось в поле ввода.');
     }
 
     async function generate(title, previousLines) {

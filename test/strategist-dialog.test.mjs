@@ -36,11 +36,19 @@ test('chat answers one current message without requiring a strategy source', asy
   });
 });
 
-test('strategy claims in chat still require a verified citation', async () => {
+test('strategy claims in chat never pass without a verified citation', async () => {
+  // Контракт диалога: неподтверждённое утверждение о стратегии не выдаётся как факт.
+  // Раньше это был 502, из-за которого человек не получал ответа вообще; теперь
+  // сервер отвечает честным текстом без цитат и без ссылки на стратегию.
   for (const valid of [true, false]) await withApi({ reply: { result: { basis: 'strategy', text: 'Автоматизация связана с эффективностью.', citations: [{ id: 'S001', quote: valid ? quote : 'Полностью выдуманное положение стратегии.' }] } } }, async post => {
     const result = await post({ stage: 'chat', text: 'Объясни автоматизацию.', context: '' });
-    assert.equal(result.status, valid ? 200 : 502);
-    if (valid) assert.equal(result.body.sections[0].citations[0].url, 'https://example.test/strategy.pdf#page=1');
+    assert.equal(result.status, 200);
+    if (valid) {
+      assert.equal(result.body.sections[0].citations[0].url, 'https://example.test/strategy.pdf#page=1');
+    } else {
+      assert.equal(result.body.sections[0].citations.length, 0);
+      assert.match(result.body.sections[0].text, /нет дословного подтверждения/i);
+    }
   });
 });
 
