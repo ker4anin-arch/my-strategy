@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, CodeXml, Fil
 import { changes, example, opportunities, risks, steps, strategy } from './content';
 import { Strategist } from './Strategist';
 import { type StrategySection } from './StrategyEvidence';
+import { planFields } from './planFromContext';
 import { sectionLines } from './artifactText';
 import { parseReflect, type ReflectData } from './reflection';
 export type { ReflectEntry, ReflectData } from './reflection';
@@ -385,8 +386,8 @@ export function Team({ selected, toggle, save, share, finish, plan }: {
   plan: { days: number; detail: string; title: string }[];
 }) {
   const planActions = plan.map(step => {
-    const action = /Действие:\s*(.+)/i.exec(step.detail)?.[1] ?? step.title;
-    return step.days + ' дней: ' + action.slice(0, 120);
+    const action = planFields(step.detail).action || step.title;
+    return step.days + ' дней: ' + action;
   });
   const initiative = planActions.length
     ? [
@@ -406,8 +407,8 @@ export function Team({ selected, toggle, save, share, finish, plan }: {
     {plan.length > 0 && <section className="panel team-plan-summary">
       <h2>Итог шага 4</h2>
       <ol>{plan.map(step => {
-        const action = /Действие:\s*(.+)/i.exec(step.detail)?.[1] ?? step.title;
-        return <li key={step.days}><strong>{step.days} дней</strong> — {action.slice(0, 140)}</li>;
+        const action = planFields(step.detail).action || step.title;
+        return <li key={step.days}><strong>{step.days} дней</strong> — {action}</li>;
       })}</ol>
     </section>}
     <div className="split team-split">
@@ -452,7 +453,7 @@ export function Final({ role, focus, planReady, prism, plan, context, reflect }:
       <h2>Смотри как классно</h2>
       <p>Вот ты, вот твоя роль. В цикле Стратегии 2029 ты уже сейчас можешь вносить вклад — и делать это регулярно.</p>
       <div className="two-columns final-grid">
-        <div><h4>Твоя роль</h4><p>{role.trim() ? role.trim().slice(0, 260) + (role.trim().length > 260 ? '…' : '') : 'Роль не заполнена — вернись на шаг 2.'}</p></div>
+        <div><h4>Твоя роль</h4><p>{role.trim() ? role.trim() : 'Роль не заполнена — вернись на шаг 2.'}</p></div>
         <div><h4>С чего начинаешь</h4><p>{focus || 'Направление не выбрано — вернись на шаг 3.'}</p></div>
       </div>
       {reflect && reflect.opportunities.length > 0 && <div className="final-contrib">

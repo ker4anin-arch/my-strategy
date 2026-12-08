@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Send, Sparkles, X } from 'lucide-react';
 import type { StrategySection } from './StrategyEvidence';
 
-export type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string };
+export type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string; failed?: boolean };
 
 const samples = [
   'С чего начать на этой неделе?',
@@ -35,7 +35,7 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
     const question = input.trim();
     if (!question || pending) return;
     const userMessage: ChatMessage = { id: newId(), role: 'user', text: question };
-    const history = messages.slice(-6).map(message => ({ role: message.role, content: message.text.slice(0, 1200) }));
+    const history = messages.filter(message => !message.failed).slice(-6).map(message => ({ role: message.role, content: message.text.slice(0, 1200) }));
     setMessages(previous => [...previous, userMessage]);
     setInput('');
     setError('');
@@ -66,6 +66,8 @@ export function Chat({ role, focus, messages, setMessages, initial, onClose }: {
       const answer = (result.sections as StrategySection[]).map(section => section.text).join('\n\n');
       setMessages(previous => [...previous, { id: newId(), role: 'assistant', text: answer }]);
     } catch (failure) {
+      setMessages(previous => previous.map(message => message.id === userMessage.id ? { ...message, failed: true } : message));
+      setInput(current => current || question);
       setError(failure instanceof Error && !/fetch|network/i.test(failure.message) ? failure.message : 'Не удалось связаться с сервером. Проверь соединение и повтори.');
     } finally {
       setPending(false);

@@ -12,7 +12,8 @@ async function withApi({ source = knowledge, reply }, run) {
   const middleware = createStrategist({ provider: 'openai', apiKey: 'fixture', baseUrl: 'https://provider.test', model: 'fixture', getKnowledge: async () => source,
     fetcher: async (_url, options) => {
       const request = JSON.parse(options.body); calls.push(request);
-      return new Response(JSON.stringify({ choices: [{ finish_reason: reply.finish_reason ?? 'stop', message: { content: JSON.stringify(reply.result) } }] }));
+      const answer = typeof reply === 'function' ? reply(request, calls.length) : reply;
+      return new Response(JSON.stringify({ choices: [{ finish_reason: answer.finish_reason ?? 'stop', message: { content: JSON.stringify(answer.result) } }] }));
     } });
   const server = createServer((req, res) => middleware(req, res, () => { res.statusCode = 404; res.end(); }));
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -25,11 +26,11 @@ async function withApi({ source = knowledge, reply }, run) {
 
 test('chat answers one current message without requiring a strategy source', async () => {
   await withApi({ source: null, reply: { result: { basis: 'conversation', text: 'Готов помочь. Что хочешь обсудить?', citations: [] } } }, async (post, calls) => {
-    const result = await post({ stage: 'chat', text: 'Как твои дела?', context: 'Развиваю сообщества.', focus: 'Фабрика гипотез', history: [{ role: 'user', content: 'Обсудим инициативу.' }, { role: 'assistant', content: 'Давай уточним её цель.' }] });
+    const result = await post({ stage: 'chat', text: 'Как улучшить встречу сообщества?', context: 'Развиваю сообщества.', focus: 'Фабрика гипотез', history: [{ role: 'user', content: 'Обсудим инициативу.' }, { role: 'assistant', content: 'Давай уточним её цель.' }] });
     assert.equal(result.status, 200);
     assert.equal(result.body.sections.length, 1);
     assert.equal(calls.length, 1);
-    assert.deepEqual(calls[0].messages.at(-1), { role: 'user', content: 'Как твои дела?' });
+    assert.deepEqual(calls[0].messages.at(-1), { role: 'user', content: 'Как улучшить встречу сообщества?' });
     assert.deepEqual(calls[0].messages.slice(1, -1).map(message => message.role), ['user', 'assistant']);
     assert.match(calls[0].messages[0].content, /фоновый контекст, а не обязательная тема/);
   });
@@ -50,12 +51,15 @@ test('system-role messages cannot be injected into chat history', async () => {
   });
 });
 
-test('reflect response is not cut after 900 characters', async () => {
-  const text = 'Ограничение — ' + 'Проверить доступ и согласовать нагрузку. '.repeat(30).trim() + '\nТретий риск — Сохранить последнее уточнение.';
-  await withApi({ reply: { result: { text, citations: [citation] } } }, async post => {
+test('reflect validates separate fields and preserves long complete explanations', async () => {
+  const entries = [1, 2, 3].map(index => ({ title: 'Ограничение ' + index, text: 'Проверить доступ и согласовать нагрузку. '.repeat(9).trim() }));
+  await withApi({ reply: request => ({ result: request.messages[0].content.includes('Напиши только один раздел — «Первый шаг»')
+    ? { directions: ['Начать', 'Продолжить', 'Сократить'].map(title => ({ title, items: ['Проверить задачу', 'Согласовать шаг'] })), citations: [citation] }
+    : { entries, citations: [citation] } }) }, async post => {
     const result = await post({ stage: 'reflect', text: 'Автоматизация', context: '' });
     assert.equal(result.status, 200);
-    assert.equal(result.body.sections[1].text, text);
+    assert(result.body.sections[1].text.length > 900);
+    assert(result.body.sections[1].text.endsWith(entries[2].text));
   });
 });
 
@@ -71,5 +75,58 @@ test('formal prism still fails closed when the strategy source is missing', asyn
   await withApi({ source: null, reply: { result: {} } }, async (post, calls) => {
     assert.equal((await post({ stage: 'prism', text: 'Автоматизация', context: '' })).status, 503);
     assert.equal(calls.length, 0);
+  });
+});
+
+test('social chat excludes strategy background and retries with format feedback', async () => {
+  await withApi({ reply: (_request, count) => ({ result: count === 1
+    ? { basis: 'conversation или strategy', text: 'Помогаю с задачами.', citations: [] }
+    : { basis: 'conversation', text: 'Я AI Стратег, помогаю разбирать рабочие задачи.', citations: [] } }) }, async (post, calls) => {
+    const result = await post({ stage: 'chat', text: 'Чем занимаешься?', context: 'Фабрика стартапов', history: [{ role: 'user', content: 'Обсуди стратегию.' }] });
+    assert.equal(result.status, 200);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].messages.length, 2);
+    assert(!calls[0].messages[0].content.includes('Фабрика стартапов'));
+    assert.match(calls[1].messages[0].content, /Предыдущий ответ отклонён/);
+  });
+});
+
+test('plan preserves complete basis and action beyond former field limits', async () => {
+  const basis = 'Повышение эффективности рабочих процессов. '.repeat(7).trim();
+  const action = 'Проверить автоматизацию рабочих процессов. '.repeat(13).trim();
+  await withApi({ reply: { result: { action, work: 'Сверить ручной и автоматический процесс.', metric: 'Время проверки.', basis, citations: [citation] } } }, async post => {
+    const result = await post({ stage: 'plan', text: 'Автоматизация', context: 'Автоматизирую рабочие процессы.' });
+    assert.equal(result.status, 200);
+    assert(result.body.sections[0].text.includes(action));
+    assert(result.body.sections[0].text.endsWith(basis));
+  });
+});
+
+test('merged reflect output is retried rather than published in the risk column', async () => {
+  let riskCalls = 0;
+  await withApi({ reply: request => {
+    const system = request.messages[0].content;
+    if (system.includes('Напиши только один раздел — «Первый шаг»')) return { result: { directions: ['Начать', 'Продолжить', 'Сократить'].map(title => ({ title, items: ['Проверить задачу', 'Согласовать шаг'] })), citations: [citation] } };
+    const risk = system.includes('Напиши только один раздел — «Стоперы и риски»');
+    if (risk && ++riskCalls === 1) return { result: { text: 'Где усилить вклад Оркестрация знаний Стоперы и риски', citations: [citation] } };
+    return { result: { entries: [1, 2, 3].map(index => ({ title: (risk ? 'Ограничение ' : 'Возможность ') + index, text: 'Проверить доступ к данным до согласования публикации.' })), citations: [citation] } };
+  } }, async (post, calls) => {
+    const result = await post({ stage: 'reflect', text: 'Где усилить вклад и какие риски?', context: 'Автоматизация процессов.' });
+    assert.equal(result.status, 200);
+    assert.equal(riskCalls, 2);
+    assert(!result.body.sections[1].text.includes('Оркестрация'));
+    assert.match(calls.find(call => call.messages[0].content.includes('Предыдущий ответ отклонён')).messages[0].content, /ровно три entries/);
+  });
+});
+
+test('a self-description does not enter citation mode even when the model chooses it', async () => {
+  await withApi({ reply: (_request, count) => ({ result: count === 1
+    ? { basis: 'strategy', text: 'Автоматизация связана с эффективностью.', citations: [citation] }
+    : { basis: 'conversation', text: 'Я AI Стратег, помогаю с рабочими вопросами.', citations: [] } }) }, async (post, calls) => {
+    const result = await post({ stage: 'chat', text: 'Чем занимаешься?', context: '' });
+    assert.equal(result.status, 200);
+    assert.equal(calls.length, 2);
+    assert.equal(result.body.sections[0].citations.length, 0);
+    assert.match(result.body.sections[0].text, /Я AI Стратег/);
   });
 });
