@@ -4,11 +4,14 @@ const headings = /(?:Где усилить вклад|Где вклад буде
 export function reflectionText(result, title) {
   if (title === 'Первый шаг') {
     const labels = ['Начать', 'Продолжить', 'Сократить'];
-    if (!Array.isArray(result?.directions) || result.directions.length !== 3) throw new Error('Нужны три directions: Начать, Продолжить, Сократить.');
+    if (!Array.isArray(result?.directions)) throw new Error('Нужны направления: Начать, Продолжить, Сократить.');
     return labels.map(label => {
       const direction = result.directions.find(item => item?.title === label);
-      if (!direction || !Array.isArray(direction.items) || direction.items.length !== 2 || direction.items.some(item => typeof item !== 'string' || !item.trim() || item.length > 220)) throw new Error('У каждого направления нужны два коротких завершённых действия.');
-      return label + ': ' + direction.items.map(item => item.replace(/\s+/gu, ' ').trim()).join('; ');
+      const items = Array.isArray(direction?.items)
+        ? direction.items.map(item => typeof item === 'string' ? item.replace(/\s+/gu, ' ').trim() : '').filter(item => item.length > 0 && item.length <= 220)
+        : [];
+      if (!items.length) throw new Error('У направления «' + label + '» нужно хотя бы одно короткое действие.');
+      return label + ': ' + items.slice(0, 2).join('; ');
     }).join('\n');
   }
   if (!Array.isArray(result?.entries) || result.entries.length !== 3) throw new Error('Нужны ровно три entries с отдельными title и text, без соседних разделов.');
